@@ -26,12 +26,8 @@ BGM = open(_bgmtxt, encoding="utf-8").read().strip() if os.path.exists(_bgmtxt) 
 # 効果音は pv/se_dir.txt に「ゆめかわSE素材集」の m4a のフォルダを1行で書くと付ける（BGMと同じく git には入れない）
 _setxt = os.path.join(ROOT, "se_dir.txt")
 SE_DIR = open(_setxt, encoding="utf-8").read().strip() if os.path.exists(_setxt) else ""
-SE = {  # 場面の出来事 → 効果音（ファイル名の頭）と音量
-    "click": ("006myuu", 0.55),   # ボタンを押す
-    "pop": ("024myuu", 0.55),     # スライドの項目が出る
-    "cutin": ("026myuu", 0.5),    # スライドや章の札が出る
-    "title": ("027myuu", 0.5),    # 題名が出る
-    "end": ("032myuu", 0.5),      # まとめ
+SE = {  # 場面の出来事 → 効果音（ファイル名の頭）と音量。ボタンを押す音だけにする
+    "click": ("006myuu", 0.45),
 }
 TITLE = "lod-mcp-jp"
 SUB = "日本のLinked Open DataをAIから検索するMCPサーバー"
@@ -42,6 +38,7 @@ URL = "https://lod-mcp-jp.subara3.workers.dev/mcp"
 # ("card", 見出し, 番号, 秒)　("end", 秒)
 PLAN = [
     ("clip", "top", [(0.0, 5.0)], "op", None),
+    ("slide", "mcp", ["m0", "m1", "m2", "m3"]),
     ("clip", "top", [(1.6, 9.0)], "a", "公開中のMCPサーバー"),
     ("slide", "strong", ["s0", "s1", "s2", "s3"]),
     ("card", "どう使う？", "1", 2.6),
@@ -219,16 +216,72 @@ CAN = [
 ]
 
 
+def mcp_diagram(im, d, step):
+    # 人 → AI → MCPサーバー → 8つのLOD。step ごとに要素を足し、足した要素を緑で示す
+    fb = ImageFont.truetype(FB, 27)
+    fs = ImageFont.truetype(FR, 18)
+    fm = ImageFont.truetype(FM, 19)
+    fa = ImageFont.truetype(FB, 17)
+    bw, bh, y0 = 196, 124, 232
+    xs = [96 + k * (196 + 100) for k in range(4)]
+    nodes = [
+        ("あなた", "ふだんの言葉で質問", FR),
+        ("AI", "Claude・ChatGPT", FR),
+        ("MCPサーバー", "lod-mcp-jp" if step >= 2 else "ツールを持つ", FM if step >= 2 else FR),
+        ("8つのLOD", "教科書・図書館など", FR),
+    ]
+    shown = {0: [1, 2], 1: [0, 1, 2], 2: [0, 1, 2, 3], 3: [0, 1, 2, 3]}[step]
+    new = {0: [1, 2], 1: [0], 2: [3], 3: []}[step]
+    for k in shown:
+        x = xs[k]
+        cur = k in new
+        fill = (232, 245, 236) if k == 2 else (255, 255, 255)
+        d.rounded_rectangle([x, y0, x + bw, y0 + bh], 16, fill=fill, outline=ACCENT if cur else (195, 195, 195), width=4 if cur else 2)
+        t, sub, sf = nodes[k]
+        d.text((x + (bw - d.textlength(t, font=fb)) / 2, y0 + 26), t, font=fb, fill=INK)
+        f2 = fm if sf == FM else fs
+        d.text((x + (bw - d.textlength(sub, font=f2)) / 2, y0 + 76), sub, font=f2, fill=(90, 90, 96) if sf != FM else ACCENT)
+
+    def arrow(x1, x2, y, label, right, hot):
+        col = ACCENT if hot else (120, 120, 126)
+        d.line([x1 + 8, y, x2 - 8, y], fill=col, width=3)
+        if right:
+            d.polygon([(x2 - 8, y), (x2 - 20, y - 7), (x2 - 20, y + 7)], fill=col)
+        else:
+            d.polygon([(x1 + 8, y), (x1 + 20, y - 7), (x1 + 20, y + 7)], fill=col)
+        lw = d.textlength(label, font=fa)
+        d.text(((x1 + x2 - lw) / 2, y - 28 if right else y + 8), label, font=fa, fill=col)
+
+    links = [(0, "質問", "回答"), (1, "ツール", "結果"), (2, "SPARQL", "データ")]
+    for k, top, bottom in links:
+        if k in shown and k + 1 in shown:
+            hot = (k + 1 in new) or (k in new)
+            x1, x2 = xs[k] + bw, xs[k + 1]
+            arrow(x1, x2, y0 + 44, top, True, hot)
+            arrow(x1, x2, y0 + 84, bottom, False, hot)
+    if step >= 3:
+        y = 418
+        d.rounded_rectangle([96, y, W - 96, y + 92], 16, fill=(255, 255, 255), outline=ACCENT, width=4)
+        fl = ImageFont.truetype(FB, 22)
+        fc = ImageFont.truetype(FB, 25)
+        d.rounded_rectangle([118, y + 27, 118 + 112, y + 65], 19, fill=ACCENT)
+        d.text((118 + (112 - d.textlength("使い方", font=fl)) / 2, y + 31), "使い方", font=fl, fill=(255, 255, 255))
+        t = "① AIの設定に、MCPサーバーのURLを追加　→　② ふだんどおり質問する"
+        d.text((256, y + 29), t, font=fc, fill=INK)
+
+
 def slide_png(path, kind, step, caption):
     im = bg().convert("RGBA")
     d = ImageDraw.Draw(im)
     fh = ImageFont.truetype(FB, 44)
     fk = ImageFont.truetype(FM, 22)
-    head = "3つの強み" if kind == "strong" else "これでできること"
+    head = {"strong": "3つの強み", "can": "これでできること", "mcp": "MCPサーバーとは"}[kind]
     d.text((96, 58), "lod-mcp-jp", font=fk, fill=ACCENT)
     d.text((96, 88), head, font=fh, fill=INK)
     d.rectangle([96, 152, 96 + d.textlength(head, font=fh), 156], fill=ACCENT)
-    if kind == "strong":
+    if kind == "mcp":
+        mcp_diagram(im, d, step)
+    elif kind == "strong":
         ft = ImageFont.truetype(FB, 29)
         fd = ImageFont.truetype(FR, 21)
         fc = ImageFont.truetype(FM, 16)
@@ -416,6 +469,7 @@ def main():
         labels = []
         for k, ev in enumerate(se_at):
             for t, name in ev:
+                if name not in SE: continue
                 at = starts[k] + t
                 if at < 0 or at > acc - 0.3: continue
                 idx = len(ins) // 2
