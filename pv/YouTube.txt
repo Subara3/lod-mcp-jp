@@ -1,0 +1,36 @@
+【タイトル】
+lod-mcp-jp：日本のLinked Open DataをAIから検索するMCPサーバー（LODチャレンジ2026 応募作品）
+
+【公開設定】
+限定公開
+
+【説明】
+教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている8つのLinked Open Dataを、ClaudeやChatGPTなどのAIから検索できるようにするMCPサーバーです。LODチャレンジ2026への応募作品です。
+
+▼ページ（試せます）
+https://lod-mcp-jp.subara3.workers.dev/
+
+▼公開中のMCPサーバー（パスワード不要・無料）
+https://lod-mcp-jp.subara3.workers.dev/mcp
+MCP公式レジストリ：io.github.Subara3/lod-mcp-jp
+npm：npx -y lod-mcp-jp
+
+▼ソースコード（MIT-0）
+https://github.com/Subara3/lod-mcp-jp
+
+▼目次
+0:00 はじめに・公開中のMCPサーバー
+0:22 どう使う？
+0:35 AIに質問する（審査用）
+1:05 MCPのあり・なしで比べる
+1:15 キーワードで検索
+1:27 MCPのツールを試す
+1:39 公開と、つながり
+1:59 まとめ
+
+▼対応データ
+教科書LOD、学習指導要領LOD、Web NDL Authorities、ジャパンサーチ、DBpedia Japanese、メディア芸術データベース、Wikidata、S×UKILAM教育メタデータLOD
+
+「AIに質問する」の場面は、2026年12月5日に記録した実際の回答（Claude Opus 5.5）を再生しています。
+ナレーション：VOICEVOX:No.7
+プログラムの作成に生成AI（Claude）を使用しています。

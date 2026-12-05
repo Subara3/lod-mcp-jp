@@ -1,0 +1,2202 @@
+{
+ "question": "葛飾北斎の作品を使った授業の教材を探して。どんな発問をしていて、学習指導要領のどの項目に対応している？",
+ "recorded": "2026-12-05T02:20:01.224Z",
+ "events": [
+  {
+   "ms": 2259,
+   "ev": {
+    "type": "tool",
+    "name": "describe_dataset",
+    "input": {
+     "dataset": "sukilam"
+    }
+   }
+  },
+  {
+   "ms": 3314,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "# S×UKILAM教育メタデータLOD（sukilam）\nデジタルアーカイブの資料を使った授業の教材114件のメタデータ。教科、学年、学習指導要領コード、時代、地名、キーワード、発問、学習指導案と、使った元資料（ジャパンサーチ・ADEACなど602件）。学習指導要領LODとジャパンサーチにリンクしている\nライセンス・出典：データ全体の利用条件は明記されていない。教材ごとの条件はschema:licenseにある（CC BY-NC 4.0など）。出典は「S×UKILAM（スキラム）教育メタデータLOD（大井将生・中村覚）」と書く。元資料の画像などは資料ごとの条件による\nエンドポイント：https://dydra.com/ut-digital-archives/oi/sparql\n\n## 接頭辞（クエリでは宣言しなくても使える）\nrdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nrdfs: <http://www.w3.org/2000/01/rdf-schema#>\nxsd: <http://www.w3.org/2001/XMLSchema#>\nsem: <https://w3id.org/sukilam-educational-metadata/term/property#>\nsk: <https://w3id.org/sukilam-educational-metadata/>\ntype: <https://jpsearch.go.jp/term/type/>\nchname: <https://jpsearch.go.jp/entity/chname/>\ncs: <https://w3id.org/jp-cos/>\nschema: <http://schema.org/>\nowl: <http://www.w3.org/2002/07/owl#>\ndct: <http://purl.org/dc/terms/>\n\n## クラスと件数\ntype:キーワード\t1130\ntype:Keyword\t795\nsk:元資料\t602\ntype:地理情報_その他地名\t337\ntype:Person\t318\ntype:視点\t305\ntype:Time\t188\ntype:Agent\t129\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ>\t114\n<https://w3id.org/sukilam-educational-metadata/data/元資料メタデータ>\t114\n<https://w3id.org/sukilam-educational-metadata/data/教材メタデータ>\t114\ntype:Place\t72\ntype:教科\t55\ntype:地理情報_外国\t54\ntype:時代\t54\ntype:地理情報_都道府県\t52\ntype:育みたいコンピテンシー\t37\ntype:Country\t23\ntype:文化名\t21\ntype:学年\t18\ntype:ワークショップ\t17\ntype:HistoricalEra\t10\ntype:CalendarEra\t6\ntype:授業場面\t5\ntype:指導要領の評価観点\t5\ntype:学校種別\t4\ntype:問いの種類\t3\n<http://www.wikidata.org/entity/Q3304751>\t1\n<http://ja.dbpedia.org/resource/名所絵>\t1\n\n## 検索時の注意\n- 教材の内容は教育メタデータ（クラス<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ>）にある。教材の題名はrdfs:label\n- 教育メタデータのプロパティはsem:の下にある日本語名：sem:教科、sem:学年、sem:学校種別、sem:指導要領コード、sem:時代、sem:キーワード、sem:視点、sem:発問、sem:単元、sem:授業場面、sem:学習指導案、sem:教材製作者、sem:地理情報_都道府県 など。値の多くはURIで、名前はそのURIのrdfs:label（例：<https://w3id.org/sukilam-educational-metadata/教科/社会>）\n- sem:指導要領コードの値は学習指導要領LODの細目のURI（cs:…）そのもの。教科書LODの単元のcs:cosItemと同じ細目を持つ教材を探せば、教科書の単元に合う教材が見つかる（コードをVALUESに入れてsparqlを送る）\n- キーワードのURIは、rdfs:seeAlsoでジャパンサーチの人物・キーワード（chname:葛飾北斎 など）につながり、人物はowl:sameAsでWikidata・DBpedia・国立国会図書館典拠につながる\n- 教材で使った元資料は、教育メタデータと同じ末尾の教材メタデータ→sem:元資料メタデータ→sem:元資料 とたどる。元資料のタイトルはrdfs:label、所蔵先のページはschema:url、所蔵はsem:元の資料の出典\n\n## クエリ例\n### キーワードに「北斎」を含む教材と、その発問\nSELECT ?e ?title ?question WHERE {\n  ?e sem:キーワード ?k ; rdfs:label ?title . ?k rdfs:label ?kl FILTER(CONTAINS(?kl, \"北斎\"))\n  OPTIONAL { ?e sem:発問 ?question }\n} LIMIT 20\n\n### 学習指導要領の細目にリンクしている教材（中学校国語の細目。コード8310で始まる）\nSELECT ?e ?title ?code WHERE {\n  ?e sem:指導要領コード ?code ; rdfs:label ?title\n  FILTER(STRSTARTS(STR(?code), \"https://w3id.org/jp-cos/8310\"))\n} LIMIT 20\n\n### 教科ごとの教材の数\nSELECT ?subject (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  ?e sem:教科 ?s . ?s rdfs:label ?subject\n} GROUP BY ?subject ORDER BY DESC(?n) LIMIT 30\n\n### ある教材で使った元資料と、所蔵先のページ\nSELECT ?src ?title ?url ?holder WHERE {\n  <https://w3id.org/sukilam-educational-metadata/data/教材メタデータ/sxx-ac1_waseda01> sem:元資料メタデータ/sem:元資料 ?src .\n  ?src rdfs:label ?title ; schema:url ?url . OPTIONAL { ?src sem:元の資料の出典 ?holder }\n} LIMIT 30\n",
+    "cut": false
+   }
+  },
+  {
+   "ms": 6072,
+   "ev": {
+    "type": "tool",
+    "name": "sparql",
+    "input": {
+     "dataset": "sukilam",
+     "query": "SELECT ?e ?title (GROUP_CONCAT(DISTINCT ?question; separator=\" || \") AS ?qs) (GROUP_CONCAT(DISTINCT STR(?code); separator=\" \") AS ?codes) (GROUP_CONCAT(DISTINCT ?subj; separator=\",\") AS ?subjects) (GROUP_CONCAT(DISTINCT ?gr; separator=\",\") AS ?grades) WHERE {\n  ?e sem:キーワード ?k ; rdfs:label ?title . ?k rdfs:label ?kl FILTER(CONTAINS(?kl, \"北斎\"))\n  OPTIONAL { ?e sem:発問 ?question }\n  OPTIONAL { ?e sem:指導要領コード ?code }\n  OPTIONAL { ?e sem:教科/rdfs:label ?subj }\n  OPTIONAL { ?e sem:学年/rdfs:label ?gr }\n} GROUP BY ?e ?title LIMIT 20"
+    }
+   }
+  },
+  {
+   "ms": 7338,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "e\ttitle\tqs\tcodes\tsubjects\tgrades\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\t吉宗の政策がその後の時代に与えた影響を考えよう！～漢訳洋書の輸入の禁緩和策から紐解く学問の発展と幕末の動向～\t漢訳洋書の輸入制限の緩和は化政文化の発展とどのような関係があるのか？ || 江戸幕府八代将軍徳川吉宗の行った政策は後の時代にどのような影響を与えたのか？ || 様々な言語のWikipediaでは国（言語・文化圏）によって、トピックごとの記述のされ方はどのように異なるのか／あるいは同じなのか ？\thttps://w3id.org/jp-cos/82M03L0270000000 https://w3id.org/jp-cos/82M03L0230000000 https://w3id.org/jp-cos/82M03L0220000000 https://w3id.org/jp-cos/82M02L7620000000 https://w3id.org/jp-cos/82M01L0300000000 https://w3id.org/jp-cos/82M01L0100000000 https://w3id.org/jp-cos/82M01L0000000000 https://w3id.…\t総学,日本史探究,日本史,探究,社会\t高3,高2,中3,中2,小6\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\t富嶽三十六景が実は富嶽「四十六景」！？ 人気の理由を探ってみよう！\t江戸で大人気になったのはどうして？ || 共通している特長は？ || なぜ46図構成なの？\thttps://w3id.org/jp-cos/8220263218000000 https://w3id.org/jp-cos/8434503321100000 https://w3id.org/jp-cos/8322203122100000 https://w3id.org/jp-cos/8434503332200000 https://w3id.org/jp-cos/8434503331200000 https://w3id.org/jp-cos/8434503322100000 https://w3id.org/jp-cos/8322203231300000\t歴史,日本史探究,日本史,社会\t高2,中3,小6\n（2件）",
+    "cut": false
+   }
+  },
+  {
+   "ms": 9430,
+   "ev": {
+    "type": "tool",
+    "name": "sparql",
+    "input": {
+     "dataset": "sukilam",
+     "query": "SELECT ?e ?code WHERE {\n  VALUES ?e { <https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07> <https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1> }\n  ?e sem:指導要領コード ?code\n} ORDER BY ?e ?code LIMIT 60"
+    }
+   }
+  },
+  {
+   "ms": 9680,
+   "ev": {
+    "type": "tool",
+    "name": "describe_dataset",
+    "input": {
+     "dataset": "jp-cos"
+    }
+   }
+  },
+  {
+   "ms": 10656,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "e\tcode\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8220263218000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8322203122100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8322203231300000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8434503321100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8434503322100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8434503331200000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>\tcs:8434503332200000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220262100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220262200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220262300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220263217000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220263218000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220263219000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220263221000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232200000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232300000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232500000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232700000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232800000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265232900000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8220265270000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82203L0220000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82203L0230000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82203L0240000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M01L0000000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M01L0100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M01L0300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M02L7620000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M03L0220000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M03L0230000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:82M03L0270000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8320100100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8320100200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8320100300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322202100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322202200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322202300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203112100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203122100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203231200000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203231300000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203231400000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203232100000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322203311200000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322205120000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322205170000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8322205330000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:83M0100100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:83M0100200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:83M0100300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:83M0300230000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:83M0300270000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8430100100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8430100200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8430100300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8434502100000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8434502200000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8434502300000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8434503310000000\n<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ws2_oi07>\tcs:8434503320000000\n（60件）",
+    "cut": false
+   }
+  },
+  {
+   "ms": 10657,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "# 学習指導要領LOD（jp-cos）\n文部科学省の学習指導要領・教育要領の細目（コードと本文）。幼稚園から高校、特別支援学校まで、平成元年から平成29〜31年告示の版。学年別漢字配当表の1,026字も1字ずつ収録している\nライセンス・出典：CC BY 4.0（出典：文部科学省「学習指導要領コードのコード表（全体版）について」）\nエンドポイント：https://dydra.com/masao/jp-cos/sparql\n\n## 接頭辞（クエリでは宣言しなくても使える）\nrdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>\nrdfs: <http://www.w3.org/2000/01/rdf-schema#>\nxsd: <http://www.w3.org/2001/XMLSchema#>\ncs: <https://w3id.org/jp-cos/>\nschema: <http://schema.org/>\ndct: <http://purl.org/dc/terms/>\nqb: <http://purl.org/linked-data/cube#>\n\n## クラスと件数\ncs:Number\t46277\ncs:Item\t39958\ncs:Subject\t786\ncs:CommentaryItem\t655\ncs:SubjectArea\t276\ncs:RelatedSubject\t158\ncs:RelatedSubjectArea\t102\n<http://rdfs.org/ns/void#Dataset>\t58\ncs:StructuredItem\t42\ncs:Dataset\t36\ncs:CourseOfStudyRevision\t34\ncs:CourseOfStudy\t20\ncs:SourceOfEnglishName\t16\ncs:School\t9\ncs:Period\t9\ncs:Stage\t7\n<http://xmlns.com/foaf/0.1/Person>\t6\ncs:DisabilityCategory\t5\ncs:CosCommentary\t2\n<http://xmlns.com/foaf/0.1/Group>\t1\n\n## 検索時の注意\n- 細目はcs:Item。本文はschema:description、節番号を除いた本文はcs:sectionText、上位と下位の関係はschema:hasPart\n- URIはhttps://w3id.org/jp-cos/に16桁の学習指導要領コードを付けたもの。校種はcs:school、教科はcs:subjectArea、版はcs:courseOfStudy\n\n## クエリ例\n### 本文に「比喩」を含む細目\nSELECT ?item ?text WHERE { ?item a cs:Item ; schema:description ?text FILTER(CONTAINS(?text, \"比喩\")) } LIMIT 20\n\n### 小学3年に配当されている漢字\nSELECT ?item ?kanji WHERE { <https://w3id.org/jp-cos/8210030130000000> schema:hasPart ?item . ?item schema:description ?kanji } LIMIT 300\n",
+    "cut": false
+   }
+  },
+  {
+   "ms": 13691,
+   "ev": {
+    "type": "tool",
+    "name": "sparql",
+    "input": {
+     "dataset": "jp-cos",
+     "query": "SELECT ?item ?text ?subj WHERE {\n  VALUES ?item { cs:8220263218000000 cs:8322203122100000 cs:8322203231300000 cs:8434503321100000 cs:8434503322100000 cs:8434503331200000 cs:8434503332200000 cs:8220263217000000 cs:8220263219000000 }\n  OPTIONAL { ?item schema:description ?text }\n  OPTIONAL { ?item cs:subjectArea ?sa . ?sa rdfs:label ?subj }\n}"
+    }
+   }
+  },
+  {
+   "ms": 14556,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "item\ttext\tsubj\ncs:8220263218000000\t(ク) 歌舞伎や浮世絵，国学や蘭学《らんがく》を手掛かりに，町人の文化が栄え新しい学問がおこったことを理解すること。\t\ncs:8322203122100000\t(ア) 比較や関連，時代的な背景や地域的な環境，歴史と私たちとのつながりなどに着目して，地域に残る文化財や諸資料を活用して，身近な地域の歴史的な特徴を多面的・多角的に考察し，表現すること。\t\ncs:8322203231300000\t(ウ) 産業の発達と町人文化\n産業や交通の発達，教育の普及と文化の広がりなどを基に，町人文化が都市を中心に形成されたことや，各地方の生活文化が生まれたことを理解すること。\t\ncs:8434503321100000\t(ア) 近世の特色を示す適切な歴史資料を基に，資料から歴史に関わる情報を収集し，読み取る技能を身に付けること。\t\ncs:8434503322100000\t(ア) 歴史資料の特性を踏まえ，資料を通して読み取れる情報から，近世の特色について多面的・多角的に考察し，仮説を表現すること。\t\ncs:8434503331200000\t(イ) 産業の発達，飢(き)饉(きん)や一(いっ)揆(き)の発生，幕府政治の動揺と諸藩の動向，学問・思想の展開，庶民の生活と文化などを基に，幕藩体制の変容，近世の庶民の生活と文化の特色，近代化の基盤の形成を理解すること。\t\ncs:8434503332200000\t(イ) 社会・経済の仕組みの変化，幕府や諸藩の政策の変化，国際情勢の変化と影響，政治・経済と文化との関係などに着目して，主題を設定し，近世の国家・社会の変容について，事象の意味や意義，関係性などを多面的・多角的に考察し，歴史に関わる諸事象の解釈や歴史の画期などを根拠を示して表現すること。\t\ncs:8220263217000000\t(キ) 江戸幕府の始まり，参勤交代や鎖国などの幕府の政策，身分制を手掛かりに，武士による政治が安定したことを理解すること。\t\ncs:8220263219000000\t(ケ) 黒船の来航，廃藩置県や四民平等などの改革，文明開化などを手掛かりに，我が国が明治維新を機に欧米の文化を取り入れつつ近代化を進めたことを理解すること。\t\n（9件）",
+    "cut": false
+   }
+  },
+  {
+   "ms": 15765,
+   "ev": {
+    "type": "tool",
+    "name": "get_resource",
+    "input": {
+     "dataset": "sukilam",
+     "uri": "<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>"
+    }
+   }
+  },
+  {
+   "ms": 17606,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ/sxx-ac2_gakushuin01-1>　富嶽三十六景が実は富嶽「四十六景」！？ 人気の理由を探ってみよう！\nプロパティ\t値（URIの値には、分かれば名前を付ける）\ndct:date\t<https://jpsearch.go.jp/entity/time/1833>（1833年）\ndct:date\t<https://jpsearch.go.jp/entity/time/1831>（1831年）\nschema:geo\t<http://geohash.org/xn7ut6p3c7x3>\nschema:geo\t<http://geohash.org/xn77mj085teh>\nschema:geo\t<http://geohash.org/xn77mhbxuve0>\nschema:geo\t<http://geohash.org/xn77m721u7ez>\nschema:geo\t<http://geohash.org/xn77jm1549dy>\nschema:geo\t<http://geohash.org/xn77j05njyzm>\nschema:geo\t<http://geohash.org/xn77h8hdyrwh>\nschema:geo\t<http://geohash.org/xn76uv6zhxzh>\nschema:geo\t<http://geohash.org/xn765qkmpb3g>\nschema:geo\t<http://geohash.org/xn70ydzppdjr>\nschema:geo\t<http://geohash.org/xn6jnhbdkhme>\nschema:geo\t<http://geohash.org/xn6fete6hnhk>\nschema:geo\t<http://geohash.org/xn69hv64eues>\nschema:license\t<http://creativecommons.org/licenses/by/4.0/>\nrdf:type\t<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ>\nrdfs:label\t富嶽三十六景が実は富嶽「四十六景」！？ 人気の理由を探ってみよう！\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/錦絵>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/遠江>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/赤富士>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/浮世絵>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/天保>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/名所絵>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/凱風>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/冨嶽三十六景>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/ベロ>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/ベルリン・ブルー>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/ジャポニスム>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/富士山>\nsem:キーワード\t<https://w3id.org/sukilam-educational-metadata/キーワード/葛飾北斎>\nsem:ワークショップ\t<https://w3id.org/sukilam-educational-metadata/ワークショップ/令和3年学習院大学>\nsem:地理情報_その他地名\t<https://w3id.org/sukilam-educational-metadata/地理情報_その他地名/遠江>\nsem:地理情報_その他地名\t<https://w3id.org/sukilam-educational-metadata/地理情報_その他地名/江戸>\nsem:地理情報_その他地名\t<https://w3id.org/sukilam-educational-metadata/地理情報_その他地名/富士山>\nsem:地理情報_その他地名\t<https://w3id.org/sukilam-educational-metadata/地理情報_その他地名/多摩川>\nsem:学年\t<https://w3id.org/sukilam-educational-metadata/学年/高2>\nsem:学年\t<https://w3id.org/sukilam-educational-metadata/学年/中3>\nsem:学年\t<https://w3id.org/sukilam-educational-metadata/学年/小6>\nsem:学校種別\t<https://w3id.org/sukilam-educational-metadata/学校種別/高等学校>\nsem:学校種別\t<https://w3id.org/sukilam-educational-metadata/学校種別/小学校>\nsem:学校種別\t<https://w3id.org/sukilam-educational-metadata/学校種別/中学校>\nsem:学習指導案\t<https://adeac.jp/adeac-lab/iiif/iiif/sxx-ac2_gakushuin01-1/uv>\nsem:指導要領の評価観点\t<https://w3id.org/sukilam-educational-metadata/指導要領の評価観点/想像力>\nsem:指導要領の評価観点\t<https://w3id.org/sukilam-educational-metadata/指導要領の評価観点/思考力>\nsem:指導要領コード\tcs:8220263218000000（(ク) 歌舞伎や浮世絵，国学や蘭学《らんがく》を手掛かりに，町人の文化が栄え新しい学問がおこったことを理解すること。）\nsem:指導要領コード\tcs:8434503321100000（(ア) 近世の特色を示す適切な歴史資料を基に，資料から歴史に関わる情報を収集し，読み取る技能を身に付けること。）\nsem:指導要領コード\tcs:8322203122100000（(ア) 比較や関連，時代的な背景や地域的な環境，歴史と私たちとのつながりなどに着目して，地域に残る文化財や諸資料を活用して，身近な地域の歴史的な特徴を多面的・多…）\nsem:指導要領コード\tcs:8434503332200000（(イ) 社会・経済の仕組みの変化，幕府や諸藩の政策の変化，国際情勢の変化と影響，政治・経済と文化との関係などに着目して，主題を設定し，近世の国家・社会の変容につ…）\nsem:指導要領コード\tcs:8434503331200000（(イ) 産業の発達，飢(き)饉(きん)や一(いっ)揆(き)の発生，幕府政治の動揺と諸藩の動向，学問・思想の展開，庶民の生活と文化などを基に，幕藩体制の変容，近世…）\nsem:指導要領コード\tcs:8434503322100000（(ア) 歴史資料の特性を踏まえ，資料を通して読み取れる情報から，近世の特色について多面的・多角的に考察し，仮説を表現すること。）\nsem:指導要領コード\tcs:8322203231300000（(ウ) 産業の発達と町人文化\n産業や交通の発達，教育の普及と文化の広がりなどを基に，町人文化が都市を中心に形成されたことや，各地方の生活文化が生まれたことを理解…）\nsem:授業場面\t<https://w3id.org/sukilam-educational-metadata/授業場面/探究>\nsem:教材製作者\t<https://w3id.org/sukilam-educational-metadata/person/細川>\nsem:教科\t<https://w3id.org/sukilam-educational-metadata/教科/歴史>\nsem:教科\t<https://w3id.org/sukilam-educational-metadata/教科/日本史探究>\nsem:教科\t<https://w3id.org/sukilam-educational-metadata/教科/日本史>\nsem:教科\t<https://w3id.org/sukilam-educational-metadata/教科/社会>\nsem:文化名\t<https://w3id.org/sukilam-educational-metadata/文化名/化政文化>\nsem:時代\t<https://w3id.org/sukilam-educational-metadata/time/近世>\nsem:時代\t<https://w3id.org/sukilam-educational-metadata/time/江戸>\nsem:発問\t江戸で大人気になったのはどうして？\nsem:発問\t共通している特長は？\nsem:発問\tなぜ46図構成なの？\nsem:育みたいコンピテンシー\t<https://w3id.org/sukilam-educational-metadata/育みたいコンピテンシー/課題解決能力>\nsem:育みたいコンピテンシー\t<https://w3id.org/sukilam-educational-metadata/育みたいコンピテンシー/発言力>\nsem:育みたいコンピテンシー\t<https://w3id.org/sukilam-educational-metadata/育みたいコンピテンシー/思考力>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/色>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/絵画>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/流行>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/景色>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/交易>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/信仰>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/経済>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/移動>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/文化>\nsem:視点\t<https://w3id.org/sukilam-educational-metadata/視点/宗教>\n\nこのURIを参照しているもの（20件まで）\n<https://w3id.org/sukilam-educational-metadata/data/教材メタデータ/sxx-ac2_gakushuin01-1>\tsem:教育メタデータ",
+    "cut": false
+   }
+  },
+  {
+   "ms": 19437,
+   "ev": {
+    "type": "tool",
+    "name": "sparql",
+    "input": {
+     "dataset": "sukilam",
+     "query": "SELECT ?src ?title ?url ?holder WHERE {\n  <https://w3id.org/sukilam-educational-metadata/data/教材メタデータ/sxx-ac2_gakushuin01-1> sem:元資料メタデータ/sem:元資料 ?src .\n  ?src rdfs:label ?title . OPTIONAL { ?src schema:url ?url } OPTIONAL { ?src sem:元の資料の出典 ?holder }\n} LIMIT 60"
+    }
+   }
+  },
+  {
+   "ms": 20656,
+   "ev": {
+    "type": "result",
+    "error": false,
+    "text": "src\ttitle\turl\tholder\n<https://w3id.org/sukilam-educational-metadata/data/元資料/9600001>\t富嶽三十六景　凱風快晴\t<https://jpsearch.go.jp/item/arc_nishikie-AIC_1925_3243_>\t収録:ARC浮世絵ポータルデータベース\n<https://w3id.org/sukilam-educational-metadata/data/元資料/9600002>\t富嶽三十六景　武州玉川\t<https://jpsearch.go.jp/item/arc_nishikie-MET_DP141036>\t収録:ARC浮世絵ポータルデータベース\n<https://w3id.org/sukilam-educational-metadata/data/元資料/9600003>\t富嶽三十六景　遠江山中\t<https://jpsearch.go.jp/item/arc_nishikie-MET_DP141059>\t収録:ARC浮世絵ポータルデータベース\n（3件）",
+    "cut": false
+   }
+  },
+  {
+   "ms": 27287,
+   "ev": {
+    "type": "text",
+    "text": "S×U"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "KILAM教"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "育メタデータLODで"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "キーワードに「北"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "斎」を含む教材を"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "調べたところ、2件"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "見つかりました。北"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "斎の作品そ"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "のものを中"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "心に"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "した授業は1"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "件目です。\n\n1件"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "目："
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "富嶽三十六景"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "が実は富嶽「"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "四十六景」！？"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": " 人気の理由を探"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "ってみよう！\n令"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "和3年の"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "学習院大学のワーク"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "ショップで細"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "川さんが作った教材"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "です。対"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "象は小6・中3・"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "高2、"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "教科は社会（"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "歴史）"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "、日本史、日本史"
+   }
+  },
+  {
+   "ms": 27289,
+   "ev": {
+    "type": "text",
+    "text": "探究で、探"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "究の場"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "面で使います。時代は"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "近世・江戸、文"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "化は化政文化です。"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "\n使っ"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "ている元資料は、AR"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "C浮世絵ポ"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "ータルデータベースに収"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "録された「"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "冨嶽三十六"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "景」の3図"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "です。\n・凱風快"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "晴　"
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "https://jpsearch."
+   }
+  },
+  {
+   "ms": 27290,
+   "ev": {
+    "type": "text",
+    "text": "go.jp/item/ar"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "c_nishikie-A"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "IC_1925_3243"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "_\n・武州玉川"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "　https://jpsearch"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": ".go.jp/item/"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "arc_nishikie-"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "MET_DP141036"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "\n・遠江山中　https"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "://jpsearch.go"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": ".jp/item/arc"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "_nishikie-MET"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "_DP141059\n\n発問"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "は次の3つです。"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "\n・江戸で大人気"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "になったのはどうして？"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "\n・共通している特長は"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "？\n・なぜ46"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "図構成なの？"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "\n\nほかに"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "、キーワード"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "（"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "赤富士、ベロ"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "、ベルリン・"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "ブルー、ジャポ"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "ニスム、名所絵"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "など）、視点（色、"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "景色、流行、交易"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "、信"
+   }
+  },
+  {
+   "ms": 27291,
+   "ev": {
+    "type": "text",
+    "text": "仰、移動、"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "経済など）、育みた"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "いコンピテンシー"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "（課題解決能力、"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "発言力、思考力）"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "、学習指導案（https"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "://adeac.jp/"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "adeac-lab/i"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "iif/iiif/s"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "xx-ac2_g"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "akushuin01-1/"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "uv）が登録されています"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "。ライセンスはC"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "C BY 4.0です"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "。\n\nこの"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "教材が"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "対応する学習指導要"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "領の項目は7つです"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "（学習指導要領L"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "ODで本文を確認し"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "ました）。\n・"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "小学校社"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "会（6"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "年の"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "歴史）c"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "s:8220263218000000"
+   }
+  },
+  {
+   "ms": 27292,
+   "ev": {
+    "type": "text",
+    "text": "："
+   }
+  },
+  {
+   "ms": 27293,
+   "ev": {
+    "type": "text",
+    "text": "("
+   }
+  },
+  {
+   "ms": 27293,
+   "ev": {
+    "type": "text",
+    "text": "ク) 歌舞"
+   }
+  },
+  {
+   "ms": 27293,
+   "ev": {
+    "type": "text",
+    "text": "伎や浮世絵"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "，国学や蘭学"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "を手掛かりに，"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "町人の文化が栄"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "え新しい学問がお"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "こったことを理解すること"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "。"
+   }
+  },
+  {
+   "ms": 27294,
+   "ev": {
+    "type": "text",
+    "text": "\n・中学校社会（"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "歴史的"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "分野）cs:8322"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "203122100000：(ア"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": ") 地"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "域に残る文化財や"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "諸資料を活用して"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "，身近な地域の"
+   }
+  },
+  {
+   "ms": 27295,
+   "ev": {
+    "type": "text",
+    "text": "歴史的な特徴を"
+   }
+  },
+  {
+   "ms": 27333,
+   "ev": {
+    "type": "text",
+    "text": "多面的・多角的に"
+   }
+  },
+  {
+   "ms": 27385,
+   "ev": {
+    "type": "text",
+    "text": "考察し，表現すること"
+   }
+  },
+  {
+   "ms": 27436,
+   "ev": {
+    "type": "text",
+    "text": "。\n・中学校社会"
+   }
+  },
+  {
+   "ms": 27482,
+   "ev": {
+    "type": "text",
+    "text": "（歴史的分野）"
+   }
+  },
+  {
+   "ms": 27533,
+   "ev": {
+    "type": "text",
+    "text": "cs:8322203231300"
+   }
+  },
+  {
+   "ms": 27583,
+   "ev": {
+    "type": "text",
+    "text": "000：(ウ) "
+   }
+  },
+  {
+   "ms": 27634,
+   "ev": {
+    "type": "text",
+    "text": "産業の発達と町人"
+   }
+  },
+  {
+   "ms": 27682,
+   "ev": {
+    "type": "text",
+    "text": "文化。町人文化が"
+   }
+  },
+  {
+   "ms": 27735,
+   "ev": {
+    "type": "text",
+    "text": "都市を中心に形成"
+   }
+  },
+  {
+   "ms": 27785,
+   "ev": {
+    "type": "text",
+    "text": "されたことや，各地方"
+   }
+  },
+  {
+   "ms": 27835,
+   "ev": {
+    "type": "text",
+    "text": "の生活文化が生ま"
+   }
+  },
+  {
+   "ms": 27888,
+   "ev": {
+    "type": "text",
+    "text": "れたことを理解すること"
+   }
+  },
+  {
+   "ms": 27936,
+   "ev": {
+    "type": "text",
+    "text": "。\n・高校日本史"
+   }
+  },
+  {
+   "ms": 27986,
+   "ev": {
+    "type": "text",
+    "text": "探究 cs:8434"
+   }
+  },
+  {
+   "ms": 28035,
+   "ev": {
+    "type": "text",
+    "text": "503321100000：(ア"
+   }
+  },
+  {
+   "ms": 28084,
+   "ev": {
+    "type": "text",
+    "text": ") 近世の特色を"
+   }
+  },
+  {
+   "ms": 28135,
+   "ev": {
+    "type": "text",
+    "text": "示す適切な歴史"
+   }
+  },
+  {
+   "ms": 28186,
+   "ev": {
+    "type": "text",
+    "text": "資料を基に，資料"
+   }
+  },
+  {
+   "ms": 28234,
+   "ev": {
+    "type": "text",
+    "text": "から歴史に関わる"
+   }
+  },
+  {
+   "ms": 28285,
+   "ev": {
+    "type": "text",
+    "text": "情報を収集し，読"
+   }
+  },
+  {
+   "ms": 28334,
+   "ev": {
+    "type": "text",
+    "text": "み取る技能を身に"
+   }
+  },
+  {
+   "ms": 28384,
+   "ev": {
+    "type": "text",
+    "text": "付けること。\n・高校"
+   }
+  },
+  {
+   "ms": 28435,
+   "ev": {
+    "type": "text",
+    "text": "日本史探究 cs"
+   }
+  },
+  {
+   "ms": 28485,
+   "ev": {
+    "type": "text",
+    "text": ":8434503322100000："
+   }
+  },
+  {
+   "ms": 28534,
+   "ev": {
+    "type": "text",
+    "text": "(ア) 歴史"
+   }
+  },
+  {
+   "ms": 28584,
+   "ev": {
+    "type": "text",
+    "text": "資料の特性を踏"
+   }
+  },
+  {
+   "ms": 28635,
+   "ev": {
+    "type": "text",
+    "text": "まえ，資料から"
+   }
+  },
+  {
+   "ms": 28685,
+   "ev": {
+    "type": "text",
+    "text": "読み取れる情報から"
+   }
+  },
+  {
+   "ms": 28737,
+   "ev": {
+    "type": "text",
+    "text": "近"
+   }
+  },
+  {
+   "ms": 28784,
+   "ev": {
+    "type": "text",
+    "text": "世の特色を"
+   }
+  },
+  {
+   "ms": 28835,
+   "ev": {
+    "type": "text",
+    "text": "多面的・多角的に"
+   }
+  },
+  {
+   "ms": 28884,
+   "ev": {
+    "type": "text",
+    "text": "考察し，仮説を"
+   }
+  },
+  {
+   "ms": 28935,
+   "ev": {
+    "type": "text",
+    "text": "表現すること。\n・高"
+   }
+  },
+  {
+   "ms": 28982,
+   "ev": {
+    "type": "text",
+    "text": "校日本史探究 c"
+   }
+  },
+  {
+   "ms": 29036,
+   "ev": {
+    "type": "text",
+    "text": "s:8434503331200000"
+   }
+  },
+  {
+   "ms": 29085,
+   "ev": {
+    "type": "text",
+    "text": "：(イ) 学問"
+   }
+  },
+  {
+   "ms": 29133,
+   "ev": {
+    "type": "text",
+    "text": "・思想の展開，"
+   }
+  },
+  {
+   "ms": 29182,
+   "ev": {
+    "type": "text",
+    "text": "庶民の生活と文化"
+   }
+  },
+  {
+   "ms": 29234,
+   "ev": {
+    "type": "text",
+    "text": "などを基に，近"
+   }
+  },
+  {
+   "ms": 29286,
+   "ev": {
+    "type": "text",
+    "text": "世の庶民の生活"
+   }
+  },
+  {
+   "ms": 29336,
+   "ev": {
+    "type": "text",
+    "text": "と文化の特色などを"
+   }
+  },
+  {
+   "ms": 29386,
+   "ev": {
+    "type": "text",
+    "text": "理解すること。\n・高"
+   }
+  },
+  {
+   "ms": 29433,
+   "ev": {
+    "type": "text",
+    "text": "校日本史探究 c"
+   }
+  },
+  {
+   "ms": 29487,
+   "ev": {
+    "type": "text",
+    "text": "s:8434503332200000"
+   }
+  },
+  {
+   "ms": 29535,
+   "ev": {
+    "type": "text",
+    "text": "：(イ) 政治"
+   }
+  },
+  {
+   "ms": 29588,
+   "ev": {
+    "type": "text",
+    "text": "・経済と文化との関"
+   }
+  },
+  {
+   "ms": 29636,
+   "ev": {
+    "type": "text",
+    "text": "係などに着目して主"
+   }
+  },
+  {
+   "ms": 29686,
+   "ev": {
+    "type": "text",
+    "text": "題を設定し，近世"
+   }
+  },
+  {
+   "ms": 29733,
+   "ev": {
+    "type": "text",
+    "text": "の国家・社会の変"
+   }
+  },
+  {
+   "ms": 29783,
+   "ev": {
+    "type": "text",
+    "text": "容を多面的・多角"
+   }
+  },
+  {
+   "ms": 29837,
+   "ev": {
+    "type": "text",
+    "text": "的に考察し，根"
+   }
+  },
+  {
+   "ms": 29885,
+   "ev": {
+    "type": "text",
+    "text": "拠を示して表現すること"
+   }
+  },
+  {
+   "ms": 29933,
+   "ev": {
+    "type": "text",
+    "text": "。\n\n2件目：吉"
+   }
+  },
+  {
+   "ms": 29985,
+   "ev": {
+    "type": "text",
+    "text": "宗の政策がその後"
+   }
+  },
+  {
+   "ms": 30033,
+   "ev": {
+    "type": "text",
+    "text": "の時代に与えた影"
+   }
+  },
+  {
+   "ms": 30087,
+   "ev": {
+    "type": "text",
+    "text": "響を考えよう！～"
+   }
+  },
+  {
+   "ms": 30135,
+   "ev": {
+    "type": "text",
+    "text": "漢訳洋書の"
+   }
+  },
+  {
+   "ms": 30188,
+   "ev": {
+    "type": "text",
+    "text": "輸入の"
+   }
+  },
+  {
+   "ms": 30236,
+   "ev": {
+    "type": "text",
+    "text": "禁緩和策から"
+   }
+  },
+  {
+   "ms": 30283,
+   "ev": {
+    "type": "text",
+    "text": "紐解く学問の発展"
+   }
+  },
+  {
+   "ms": 30334,
+   "ev": {
+    "type": "text",
+    "text": "と幕末の動向～"
+   }
+  },
+  {
+   "ms": 30386,
+   "ev": {
+    "type": "text",
+    "text": "\n北斎はキーワ"
+   }
+  },
+  {
+   "ms": 30433,
+   "ev": {
+    "type": "text",
+    "text": "ードの1つとして出"
+   }
+  },
+  {
+   "ms": 30485,
+   "ev": {
+    "type": "text",
+    "text": "てくるだけで、中"
+   }
+  },
+  {
+   "ms": 30537,
+   "ev": {
+    "type": "text",
+    "text": "心は徳川吉"
+   }
+  },
+  {
+   "ms": 30584,
+   "ev": {
+    "type": "text",
+    "text": "宗の政策です。発問"
+   }
+  },
+  {
+   "ms": 30634,
+   "ev": {
+    "type": "text",
+    "text": "は次の3つです。"
+   }
+  },
+  {
+   "ms": 30689,
+   "ev": {
+    "type": "text",
+    "text": "\n・漢訳洋書"
+   }
+  },
+  {
+   "ms": 30734,
+   "ev": {
+    "type": "text",
+    "text": "の輸入制限の"
+   }
+  },
+  {
+   "ms": 30786,
+   "ev": {
+    "type": "text",
+    "text": "緩和は化政文化の"
+   }
+  },
+  {
+   "ms": 30837,
+   "ev": {
+    "type": "text",
+    "text": "発展とどのような関係"
+   }
+  },
+  {
+   "ms": 30886,
+   "ev": {
+    "type": "text",
+    "text": "があるのか？\n・江"
+   }
+  },
+  {
+   "ms": 30935,
+   "ev": {
+    "type": "text",
+    "text": "戸幕府八代将"
+   }
+  },
+  {
+   "ms": 30986,
+   "ev": {
+    "type": "text",
+    "text": "軍徳川吉"
+   }
+  },
+  {
+   "ms": 31035,
+   "ev": {
+    "type": "text",
+    "text": "宗の行った政策は後"
+   }
+  },
+  {
+   "ms": 31084,
+   "ev": {
+    "type": "text",
+    "text": "の時代にどのような影"
+   }
+  },
+  {
+   "ms": 31136,
+   "ev": {
+    "type": "text",
+    "text": "響を与えたのか？"
+   }
+  },
+  {
+   "ms": 31185,
+   "ev": {
+    "type": "text",
+    "text": "\n・様々な言語の"
+   }
+  },
+  {
+   "ms": 31234,
+   "ev": {
+    "type": "text",
+    "text": "Wikipediaでは国"
+   }
+  },
+  {
+   "ms": 31285,
+   "ev": {
+    "type": "text",
+    "text": "（言語・文化圏"
+   }
+  },
+  {
+   "ms": 31337,
+   "ev": {
+    "type": "text",
+    "text": "）によって、"
+   }
+  },
+  {
+   "ms": 31386,
+   "ev": {
+    "type": "text",
+    "text": "トピックごとの記述"
+   }
+  },
+  {
+   "ms": 31436,
+   "ev": {
+    "type": "text",
+    "text": "のされ方はどのように"
+   }
+  },
+  {
+   "ms": 31486,
+   "ev": {
+    "type": "text",
+    "text": "異なるのか／ある"
+   }
+  },
+  {
+   "ms": 31536,
+   "ev": {
+    "type": "text",
+    "text": "いは同じなのか？"
+   }
+  },
+  {
+   "ms": 31636,
+   "ev": {
+    "type": "text",
+    "text": "\n\nこの"
+   }
+  },
+  {
+   "ms": 31683,
+   "ev": {
+    "type": "text",
+    "text": "教材には"
+   }
+  },
+  {
+   "ms": 31737,
+   "ev": {
+    "type": "text",
+    "text": "、"
+   }
+  },
+  {
+   "ms": 31785,
+   "ev": {
+    "type": "text",
+    "text": "小学校から高校までの"
+   }
+  },
+  {
+   "ms": 31836,
+   "ev": {
+    "type": "text",
+    "text": "社会、歴史、総"
+   }
+  },
+  {
+   "ms": 31885,
+   "ev": {
+    "type": "text",
+    "text": "合的な学"
+   }
+  },
+  {
+   "ms": 31933,
+   "ev": {
+    "type": "text",
+    "text": "習・"
+   }
+  },
+  {
+   "ms": 31987,
+   "ev": {
+    "type": "text",
+    "text": "探究の項"
+   }
+  },
+  {
+   "ms": 32034,
+   "ev": {
+    "type": "text",
+    "text": "目が非"
+   }
+  },
+  {
+   "ms": 32083,
+   "ev": {
+    "type": "text",
+    "text": "常に"
+   }
+  },
+  {
+   "ms": 32132,
+   "ev": {
+    "type": "text",
+    "text": "たくさん付"
+   }
+  },
+  {
+   "ms": 32186,
+   "ev": {
+    "type": "text",
+    "text": "いています。1回"
+   }
+  },
+  {
+   "ms": 32232,
+   "ev": {
+    "type": "text",
+    "text": "の検索では"
+   }
+  },
+  {
+   "ms": 32283,
+   "ev": {
+    "type": "text",
+    "text": "60件の"
+   }
+  },
+  {
+   "ms": 32333,
+   "ev": {
+    "type": "text",
+    "text": "上限に"
+   }
+  },
+  {
+   "ms": 32386,
+   "ev": {
+    "type": "text",
+    "text": "達したため、全"
+   }
+  },
+  {
+   "ms": 32433,
+   "ev": {
+    "type": "text",
+    "text": "部"
+   }
+  },
+  {
+   "ms": 32487,
+   "ev": {
+    "type": "text",
+    "text": "は確認できてい"
+   }
+  },
+  {
+   "ms": 32533,
+   "ev": {
+    "type": "text",
+    "text": "ません。確"
+   }
+  },
+  {
+   "ms": 32583,
+   "ev": {
+    "type": "text",
+    "text": "認できた中には、1"
+   }
+  },
+  {
+   "ms": 32631,
+   "ev": {
+    "type": "text",
+    "text": "件目と同じc"
+   }
+  },
+  {
+   "ms": 32683,
+   "ev": {
+    "type": "text",
+    "text": "s:8220263218000000"
+   }
+  },
+  {
+   "ms": 32736,
+   "ev": {
+    "type": "text",
+    "text": "（浮世絵など"
+   }
+  },
+  {
+   "ms": 32788,
+   "ev": {
+    "type": "text",
+    "text": "から"
+   }
+  },
+  {
+   "ms": 32835,
+   "ev": {
+    "type": "text",
+    "text": "町人文化を理解する"
+   }
+  },
+  {
+   "ms": 32881,
+   "ev": {
+    "type": "text",
+    "text": "）と"
+   }
+  },
+  {
+   "ms": 32936,
+   "ev": {
+    "type": "text",
+    "text": "cs:8322203231300"
+   }
+  },
+  {
+   "ms": 32981,
+   "ev": {
+    "type": "text",
+    "text": "000（産業の発達と"
+   }
+  },
+  {
+   "ms": 33036,
+   "ev": {
+    "type": "text",
+    "text": "町人文化）が含ま"
+   }
+  },
+  {
+   "ms": 33084,
+   "ev": {
+    "type": "text",
+    "text": "れています。\n\n使ったデ"
+   }
+  },
+  {
+   "ms": 33131,
+   "ev": {
+    "type": "text",
+    "text": "ータ：S×UKIL"
+   }
+  },
+  {
+   "ms": 33184,
+   "ev": {
+    "type": "text",
+    "text": "AM（スキラム）"
+   }
+  },
+  {
+   "ms": 33234,
+   "ev": {
+    "type": "text",
+    "text": "教育メタデータLO"
+   }
+  },
+  {
+   "ms": 33282,
+   "ev": {
+    "type": "text",
+    "text": "D（大井将生・中"
+   }
+  },
+  {
+   "ms": 33332,
+   "ev": {
+    "type": "text",
+    "text": "村覚）、学習指"
+   }
+  },
+  {
+   "ms": 33382,
+   "ev": {
+    "type": "text",
+    "text": "導要領LOD（出"
+   }
+  },
+  {
+   "ms": 33432,
+   "ev": {
+    "type": "text",
+    "text": "典：文部科学省「"
+   }
+  },
+  {
+   "ms": 33482,
+   "ev": {
+    "type": "text",
+    "text": "学習指導要領コード"
+   }
+  },
+  {
+   "ms": 33535,
+   "ev": {
+    "type": "text",
+    "text": "のコード表（全体版"
+   }
+  },
+  {
+   "ms": 33584,
+   "ev": {
+    "type": "text",
+    "text": "）について」、"
+   }
+  },
+  {
+   "ms": 33635,
+   "ev": {
+    "type": "text",
+    "text": "CC BY 4.0"
+   }
+  },
+  {
+   "ms": 33683,
+   "ev": {
+    "type": "text",
+    "text": "）\n根拠に"
+   }
+  },
+  {
+   "ms": 33740,
+   "ev": {
+    "type": "text",
+    "text": "したURI：\nhttps://"
+   }
+  },
+  {
+   "ms": 33787,
+   "ev": {
+    "type": "text",
+    "text": "w3id.org/suk"
+   }
+  },
+  {
+   "ms": 33832,
+   "ev": {
+    "type": "text",
+    "text": "ilam-educational-metad"
+   }
+  },
+  {
+   "ms": 33889,
+   "ev": {
+    "type": "text",
+    "text": "ata/data/教育メタ"
+   }
+  },
+  {
+   "ms": 33936,
+   "ev": {
+    "type": "text",
+    "text": "データ/sxx-"
+   }
+  },
+  {
+   "ms": 33982,
+   "ev": {
+    "type": "text",
+    "text": "ac2_gakushu"
+   }
+  },
+  {
+   "ms": 34035,
+   "ev": {
+    "type": "text",
+    "text": "in01-1\nhttps://w"
+   }
+  },
+  {
+   "ms": 34083,
+   "ev": {
+    "type": "text",
+    "text": "3id.org/sukil"
+   }
+  },
+  {
+   "ms": 34136,
+   "ev": {
+    "type": "text",
+    "text": "am-educational-metadata"
+   }
+  },
+  {
+   "ms": 34184,
+   "ev": {
+    "type": "text",
+    "text": "/data/教材メタデ"
+   }
+  },
+  {
+   "ms": 34241,
+   "ev": {
+    "type": "text",
+    "text": "ータ/sxx-"
+   }
+  },
+  {
+   "ms": 34284,
+   "ev": {
+    "type": "text",
+    "text": "ac2_gakushuin"
+   }
+  },
+  {
+   "ms": 34336,
+   "ev": {
+    "type": "text",
+    "text": "01-1\nhttps://w3"
+   }
+  },
+  {
+   "ms": 34383,
+   "ev": {
+    "type": "text",
+    "text": "id.org/sukilam"
+   }
+  },
+  {
+   "ms": 34438,
+   "ev": {
+    "type": "text",
+    "text": "-educational-metadata/"
+   }
+  },
+  {
+   "ms": 34483,
+   "ev": {
+    "type": "text",
+    "text": "data/教育メタデータ"
+   }
+  },
+  {
+   "ms": 34536,
+   "ev": {
+    "type": "text",
+    "text": "/sxx-ws"
+   }
+  },
+  {
+   "ms": 34583,
+   "ev": {
+    "type": "text",
+    "text": "2_oi07\nhttps://"
+   }
+  },
+  {
+   "ms": 34634,
+   "ev": {
+    "type": "text",
+    "text": "w3id.org/suk"
+   }
+  },
+  {
+   "ms": 34681,
+   "ev": {
+    "type": "text",
+    "text": "ilam-educational-metad"
+   }
+  },
+  {
+   "ms": 34742,
+   "ev": {
+    "type": "text",
+    "text": "ata/data/元資料/"
+   }
+  },
+  {
+   "ms": 34781,
+   "ev": {
+    "type": "text",
+    "text": "9600001\nhttps://w3"
+   }
+  },
+  {
+   "ms": 34833,
+   "ev": {
+    "type": "text",
+    "text": "id.org/sukilam"
+   }
+  },
+  {
+   "ms": 34883,
+   "ev": {
+    "type": "text",
+    "text": "-educational-metadata/"
+   }
+  },
+  {
+   "ms": 34931,
+   "ev": {
+    "type": "text",
+    "text": "data/元資料/9600"
+   }
+  },
+  {
+   "ms": 34991,
+   "ev": {
+    "type": "text",
+    "text": "002\nhttps://w3id."
+   }
+  },
+  {
+   "ms": 35034,
+   "ev": {
+    "type": "text",
+    "text": "org/sukilam-educ"
+   }
+  },
+  {
+   "ms": 35084,
+   "ev": {
+    "type": "text",
+    "text": "ational-metadata/data/"
+   }
+  },
+  {
+   "ms": 35136,
+   "ev": {
+    "type": "text",
+    "text": "元資料/9600003"
+   }
+  },
+  {
+   "ms": 35184,
+   "ev": {
+    "type": "text",
+    "text": "\nhttps://w3id.org/"
+   }
+  },
+  {
+   "ms": 35235,
+   "ev": {
+    "type": "text",
+    "text": "jp-cos/8220"
+   }
+  },
+  {
+   "ms": 35284,
+   "ev": {
+    "type": "text",
+    "text": "263218000000\nhttps://w"
+   }
+  },
+  {
+   "ms": 35334,
+   "ev": {
+    "type": "text",
+    "text": "3id.org/jp-"
+   }
+  },
+  {
+   "ms": 35384,
+   "ev": {
+    "type": "text",
+    "text": "cos/8322203122100"
+   }
+  },
+  {
+   "ms": 35449,
+   "ev": {
+    "type": "text",
+    "text": "000\nhttps://w3id."
+   }
+  },
+  {
+   "ms": 35491,
+   "ev": {
+    "type": "text",
+    "text": "org/jp-cos/"
+   }
+  },
+  {
+   "ms": 35537,
+   "ev": {
+    "type": "text",
+    "text": "8322203231300000\nhttps"
+   }
+  },
+  {
+   "ms": 35585,
+   "ev": {
+    "type": "text",
+    "text": "://w3id.org/j"
+   }
+  },
+  {
+   "ms": 35634,
+   "ev": {
+    "type": "text",
+    "text": "p-cos/8434503"
+   }
+  },
+  {
+   "ms": 35685,
+   "ev": {
+    "type": "text",
+    "text": "321100000\nhttps://w3"
+   }
+  },
+  {
+   "ms": 35734,
+   "ev": {
+    "type": "text",
+    "text": "id.org/jp-c"
+   }
+  },
+  {
+   "ms": 35787,
+   "ev": {
+    "type": "text",
+    "text": "os/8434503322100000"
+   }
+  },
+  {
+   "ms": 35835,
+   "ev": {
+    "type": "text",
+    "text": "\nhttps://w3id.org"
+   }
+  },
+  {
+   "ms": 35891,
+   "ev": {
+    "type": "text",
+    "text": "/jp-cos/8"
+   }
+  },
+  {
+   "ms": 35935,
+   "ev": {
+    "type": "text",
+    "text": "434503331200000\nhttps://"
+   }
+  },
+  {
+   "ms": 35985,
+   "ev": {
+    "type": "text",
+    "text": "w3id.org/jp"
+   }
+  },
+  {
+   "ms": 36035,
+   "ev": {
+    "type": "text",
+    "text": "-cos/8434503332"
+   }
+  },
+  {
+   "ms": 36099,
+   "ev": {
+    "type": "text",
+    "text": "200000"
+   }
+  },
+  {
+   "ms": 36101,
+   "ev": {
+    "type": "done",
+    "model": "claude-opus-5-5",
+    "tokens": {
+     "input_tokens": 16,
+     "output_tokens": 3739,
+     "cache_creation_input_tokens": 16847,
+     "cache_read_input_tokens": 56094
+    },
+    "usd": 0.1703
+   }
+  }
+ ]
+}

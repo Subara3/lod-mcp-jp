@@ -8,3 +8,8 @@ dist/
 mcp-publisher.exe
 mcp-publisher.tar.gz
 .mcpregistry_*
+pv/clips/
+pv/narr/*.wav
+pv/_edit/
+pv/*.mp4
+pv/thumb*.png
