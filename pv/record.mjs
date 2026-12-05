@@ -128,6 +128,8 @@ const SCENES = {
   async eval(page) {
     await scrollToEl(page, '#eval', 50, 1300); await sleep(1200);
     await moveToEl(page, '.cmp tbody tr:nth-child(1) td:nth-child(2) b', 1200); await sleep(2500);
+    await moveToEl(page, '.cmp tbody tr:nth-child(1) td:nth-child(3)', 1200); await sleep(2500);
+    await moveToEl(page, '.cmp tbody tr:nth-child(3) td:nth-child(2)', 1200); await sleep(2000);
     await moveToEl(page, '.cmp tbody tr:nth-child(5) td:nth-child(3)', 1500); await sleep(3000);
   },
   // キーワードで検索して、つながりをたどる

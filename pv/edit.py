@@ -6,13 +6,13 @@
 #
 # 前半「どう使う？」、後半「公開と、つながり」の2部。場面ごとにナレーションと字幕、左上に札をつけ、切り替え効果でつなぐ。
 # BGM は pv/bgm_path.txt に音のファイルの場所を1行で書くと敷く（素材の場所は公開しないので、git には入れない）
-import glob, json, os, subprocess, wave
+import glob, json, os, subprocess, sys, wave
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "clips")
 NARR = os.path.join(ROOT, "narr")
-OUT = os.path.join(ROOT, "lod-mcp-jp_紹介.mp4")
+OUT = os.path.join(ROOT, sys.argv[1] if len(sys.argv) > 1 else "lod-mcp-jp_紹介.mp4")  # 名前を変えて書き出すとき：python pv/edit.py 別名.mp4
 TMP = os.path.join(ROOT, "_edit")
 W, H, FPS = 1280, 720, 30
 FB = "C:/Windows/Fonts/meiryob.ttc"
@@ -28,16 +28,19 @@ SUB = "日本のLinked Open DataをAIから検索するMCPサーバー"
 URL = "https://lod-mcp-jp.subara3.workers.dev/mcp"
 
 # ("clip", 素材, [(はじめ, 長さ), ...], ナレーション, 左上の札)
+# ("slide", 種類, [ナレーション, ...]) … 1文ごとに項目が1つずつ現れる図
 # ("card", 見出し, 番号, 秒)　("end", 秒)
 PLAN = [
     ("clip", "top", [(0.0, 5.0)], "op", None),
     ("clip", "top", [(1.6, 9.0)], "a", "公開中のMCPサーバー"),
+    ("slide", "strong", ["s0", "s1", "s2", "s3"]),
     ("card", "どう使う？", "1", 2.6),
     ("clip", "carousel", [(1.6, 6.0), (19.0, 6.0)], "b", "8つのデータから選んで検索"),
     ("clip", "chat", [(0.8, 9.0)], "c", "AIに質問する（審査用）"),
     ("clip", "chat", [(9.8, 10.0)], "c2", "ツールを使って検索"),
     ("clip", "chat", [(22.0, 12.0)], "c3", "出典つきの回答"),
-    ("clip", "eval", [(1.7, 7.5)], "d", "MCPのあり・なしで比べる"),
+    ("clip", "eval", [(1.7, 11.5)], "d", "MCPのあり・なしで比べる"),
+    ("slide", "can", ["u0", "u1", "u2", "u3", "u4"]),
     ("clip", "search", [(1.9, 5.5), (10.0, 7.7)], "e", "キーワードで検索"),
     ("clip", "tools", [(1.9, 12.0)], "f", "MCPのツールを試す"),
     ("card", "公開と、つながり", "2", 2.6),
@@ -191,6 +194,102 @@ def title_png(path):
     im.save(path)
 
 
+# ---- スライド（強み／これでできること）。step 番目までの項目を出し、いま話している項目を緑の枠で示す
+STRONG = [
+    ("URLを追加するだけ", ["インストール不要", "パスワード不要・無料"], "+ …workers.dev/mcp"),
+    ("SPARQLはAIが書く", ["ふだんの言葉で質問するだけ", "8つのLODをまたいで調べる"], "SELECT ?s WHERE { … }"),
+    ("根拠のURIつき", ["回答の根拠をたどれる", "データにないことは補わない"], "w3id.org/jp-cos/8220…"),
+]
+CAN = [
+    ("授業の準備", "北斎の作品を使った教材と、対応する学習指導要領の項目を探して", "S×UKILAM教育メタデータLOD ＋ 学習指導要領LOD"),
+    ("データをまたぐ", "いまの国語の教科書に載っている漱石の作品と、その発表年は？", "教科書LOD ＋ Wikidata"),
+    ("図書館・資料探し", "件名「人形劇」の上位語と下位語から、関連する資料を探して", "Web NDL Authorities ＋ ジャパンサーチ"),
+    ("開発者", "自分のAIエージェントやアプリに、LODの検索を組み込む", "npx -y lod-mcp-jp　／　MCP公式レジストリ"),
+]
+
+
+def slide_png(path, kind, step, caption):
+    im = bg().convert("RGBA")
+    d = ImageDraw.Draw(im)
+    fh = ImageFont.truetype(FB, 44)
+    fk = ImageFont.truetype(FM, 22)
+    head = "3つの強み" if kind == "strong" else "これでできること"
+    d.text((96, 58), "lod-mcp-jp", font=fk, fill=ACCENT)
+    d.text((96, 88), head, font=fh, fill=INK)
+    d.rectangle([96, 152, 96 + d.textlength(head, font=fh), 156], fill=ACCENT)
+    if kind == "strong":
+        ft = ImageFont.truetype(FB, 29)
+        fd = ImageFont.truetype(FR, 21)
+        fc = ImageFont.truetype(FM, 16)
+        fn = ImageFont.truetype(FB, 26)
+        cw, gap, y0, y1 = 340, 34, 196, 548
+        x0 = (W - 3 * cw - 2 * gap) // 2
+        for k, (title, desc, code) in enumerate(STRONG[:step]):
+            x = x0 + k * (cw + gap)
+            cur = k == step - 1
+            d.rounded_rectangle([x, y0, x + cw, y1], 16, fill=(255, 255, 255), outline=ACCENT if cur else (205, 205, 205), width=4 if cur else 2)
+            d.ellipse([x + 28, y0 + 30, x + 76, y0 + 78], fill=ACCENT)
+            n = str(k + 1)
+            d.text((x + 52 - d.textlength(n, font=fn) / 2, y0 + 36), n, font=fn, fill=(255, 255, 255))
+            d.text((x + 28, y0 + 104), title, font=ft, fill=INK)
+            for j, line in enumerate(desc):
+                d.text((x + 28, y0 + 168 + j * 36), "・" + line, font=fd, fill=(70, 70, 76))
+            d.rounded_rectangle([x + 28, y1 - 78, x + cw - 28, y1 - 36], 8, fill=(242, 242, 238))
+            d.text((x + 42, y1 - 68), code, font=fc, fill=(90, 90, 96))
+    else:
+        ft = ImageFont.truetype(FB, 22)
+        fq = ImageFont.truetype(FB, 25)
+        fs = ImageFont.truetype(FR, 18)
+        y0, rh, gap = 180, 86, 12
+        for k, (who, q, src) in enumerate(CAN[:step]):
+            y = y0 + k * (rh + gap)
+            cur = k == step - 1
+            d.rounded_rectangle([96, y, W - 96, y + rh], 14, fill=(255, 255, 255), outline=ACCENT if cur else (205, 205, 205), width=4 if cur else 2)
+            tw = d.textlength(who, font=ft)
+            d.rounded_rectangle([118, y + 24, 118 + 196, y + rh - 24], 19, fill=ACCENT)
+            d.text((118 + (196 - tw) / 2, y + 28), who, font=ft, fill=(255, 255, 255))
+            qq = q if k == 3 else "「" + q + "」"
+            d.text((340, y + 12), qq, font=fq, fill=INK)
+            d.text((342, y + 52), "使うデータ：" + src if k < 3 else src, font=fs, fill=(100, 100, 106))
+    if caption:
+        cp = path + ".cap.png"
+        caption_png(cp, caption, None)
+        im.alpha_composite(Image.open(cp))
+        os.remove(cp)
+    im.convert("RGB").save(path)
+
+
+def slide_seg(ff, i, kind, keys, caps, out, venc, aenc, last_extra):
+    # 1文ごとに画像を1枚。画像は 0.25秒で溶かして切り替え、声は文ごとに 0.35秒あけて並べる
+    XS = 0.25
+    durs, ins, fc, narr = [], [], [], []
+    for j, key in enumerate(keys):
+        wav = os.path.join(NARR, key + ".wav")
+        nl = wav_len(wav)
+        dj = 0.35 + nl + 0.5 + (last_extra if j == len(keys) - 1 else 0)
+        png = os.path.join(TMP, "sl%02d_%d.png" % (i, j))
+        slide_png(png, kind, j, caps.get(key, ""))
+        vlen = dj + (XS if j < len(keys) - 1 else 0)
+        ins += ["-loop", "1", "-t", "%.2f" % vlen, "-i", png]
+        narr.append((sum(durs) + 0.35, nl))
+        durs.append(dj)
+    n = len(keys)
+    for j, key in enumerate(keys):
+        ins += ["-i", os.path.join(NARR, key + ".wav")]
+    prev, acc = "[0:v]", 0.0
+    for j in range(1, n):
+        acc += durs[j - 1]
+        fc.append("%s[%d:v]xfade=transition=fade:duration=%.2f:offset=%.3f[sx%d]" % (prev, j, XS, acc, j))
+        prev = "[sx%d]" % j
+    fc.append("%sfps=%d,setsar=1,format=yuv420p[vout]" % (prev, FPS))
+    for j in range(n):
+        fc.append("[%d:a]aresample=48000,aformat=channel_layouts=stereo,adelay=350|350,apad=whole_dur=%.3f,atrim=0:%.3f[a%d]" % (n + j, durs[j], durs[j], j))
+    fc.append("".join("[a%d]" % j for j in range(n)) + "concat=n=%d:v=0:a=1[aout]" % n)
+    total = sum(durs)
+    run(ff, ins + ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", "%.2f" % total] + venc + aenc + [out])
+    return total, narr
+
+
 def run(ff, args):
     subprocess.run([ff, "-y", "-loglevel", "error"] + args, check=True)
 
@@ -250,7 +349,11 @@ def main():
             fc.append("[%d:a]aresample=48000,aformat=channel_layouts=stereo,adelay=%d|%d,apad[aout]" % (ni, nd, nd))
             run(ff, ins + ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", "%.2f" % total] + venc + aenc + [out])
             durs.append(total)
-            narr_at.append((nd / 1000.0, nl))
+            narr_at.append([(nd / 1000.0, nl)])
+        elif seg[0] == "slide":
+            total, narr = slide_seg(ff, i, seg[1], seg[2], caps, out, venc, aenc, XD + 0.3)
+            durs.append(total)
+            narr_at.append(narr)
         else:
             if seg[0] == "card":
                 title, num, dur = seg[1], seg[2], seg[3]
@@ -275,6 +378,7 @@ def main():
         xd = XD
         if PLAN[k][0] in ("card", "end"): tr = "fadeblack" if PLAN[k][0] == "card" else "fade"; xd = 0.8
         elif PLAN[k - 1][0] == "card": tr = "circleopen"; xd = 0.8
+        elif PLAN[k][0] == "slide" or PLAN[k - 1][0] == "slide": tr = "fade"; xd = 0.6
         elif PLAN[k][1] == PLAN[k - 1][1]: tr = "fade"; xd = 0.4  # 同じ素材の続きは、静かにつなぐ
         off = acc - xd
         fc.append("%s[%d:v]xfade=transition=%s:duration=%.2f:offset=%.3f[vx%d]" % (vprev, k, tr, xd, off, k))
@@ -285,8 +389,8 @@ def main():
     if BGM and os.path.exists(BGM):
         win = []
         for k, na in enumerate(narr_at):
-            if na:
-                win.append("between(t,%.2f,%.2f)" % (starts[k] + na[0] - 0.25, starts[k] + na[0] + na[1] + 0.35))
+            for a0, al in (na or []):
+                win.append("between(t,%.2f,%.2f)" % (starts[k] + a0 - 0.25, starts[k] + a0 + al + 0.35))
         duck = "1-0.6*min(1,%s)" % ("+".join(win) if win else "0")
         bi = len(parts)
         ins += ["-stream_loop", "-1", "-i", BGM]
