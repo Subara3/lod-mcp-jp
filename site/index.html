@@ -692,7 +692,7 @@ if (REMOTE) {
   // 各データのエンドポイントが応答するか（Workerが10分ごとに確かめる）
   fetch(REMOTE + '/status').then(r => r.json()).then(s => {
     for (const [id, v] of Object.entries(s.items || {})) { const e = $('st-' + id); if (e) { e.className = 'st ' + (v.ok ? 'ok' : 'ng'); e.textContent = v.ok ? `応答あり（${(v.ms / 1000).toFixed(1)}秒）` : '応答なし'; e.title = v.error || ''; } }
-    $('stat-at').textContent = `状態は、公開しているサーバーから10分ごとに確かめています（最終確認：${new Date(s.at).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}）。応答しないデータは、AIの回答でもそのことを示します。`;
+    $('stat-at').textContent = `ステータス：公開しているサーバーから10分ごとに確かめています（最終確認：${new Date(s.at).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}）。応答しない場合、その旨が表示されます。`;
   }).catch(() => { for (const d of DATASETS) { const e = $('st-' + d.id); if (e) e.textContent = '確認できません'; } });
   $('mcmd').textContent = `claude mcp add --transport http lod ${REMOTE}/mcp`;
   const QEX = [
