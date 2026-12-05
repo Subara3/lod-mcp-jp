@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>lod-mcp-jp</title>
+<meta name="description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている7つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:title" content="lod-mcp-jp">
+<meta property="og:description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている7つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
+<meta property="og:url" content="https://lod-mcp-jp.subara3.workers.dev/">
+<meta property="og:image" content="https://lod-mcp-jp.subara3.workers.dev/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ja_JP">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.8 "IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif;color:#222;background:#fff}
+/* 背景：データ同士のリンクを表す、点と線の薄い網目。ページの上のほうだけに入れ、下に向かって消す */
+body{position:relative}
+body::before{content:"";position:absolute;inset:0 0 auto;height:820px;z-index:-1;pointer-events:none;opacity:.07;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cpath d='M-57 108L20 117M263 108L340 117M101 102L127 21M221 180L263 108M296 191L221 180M261 40L263 108M197 134L263 108M127 21L186 -36M127 341L186 284M123 196L46 220M20 117L101 102M112 -26L127 21M112 294L127 341M286 -46L261 40M286 274L261 360M127 21L112 -26M127 341L112 294M202 34L127 21M197 134L123 196M221 180L296 191M261 40L202 34M202 34L186 -36M202 354L186 284M261 40L286 -46M261 360L286 274M112 294L186 284M20 117L-24 191M340 117L296 191M24 263L-34 274M344 263L286 274M202 34L261 40M20 117L-57 108M340 117L263 108M101 102L123 196M127 21L202 34M186 284L112 294M24 263L46 220M186 -36L127 21M186 284L127 341M24 -57L32 25M24 263L32 345M46 220L-24 191M366 220L296 191M32 25L24 -57M32 345L24 263M32 25L20 117M32 25L-59 40M352 25L261 40M46 220L123 196M46 220L24 263M286 274L296 191M263 108L261 40M263 108L197 134M123 196L101 102M221 180L197 134M-34 274L24 263M286 274L344 263' stroke='%23000' stroke-width='.8' fill='none'/%3E%3Cg fill='%23000'%3E%3Ccircle cx='32' cy='25' r='2.2'/%3E%3Ccircle cx='127' cy='21' r='2.2'/%3E%3Ccircle cx='202' cy='34' r='2.2'/%3E%3Ccircle cx='261' cy='40' r='2.2'/%3E%3Ccircle cx='20' cy='117' r='2.2'/%3E%3Ccircle cx='101' cy='102' r='2.2'/%3E%3Ccircle cx='197' cy='134' r='2.2'/%3E%3Ccircle cx='263' cy='108' r='2.2'/%3E%3Ccircle cx='46' cy='220' r='2.2'/%3E%3Ccircle cx='123' cy='195' r='2.2'/%3E%3Ccircle cx='221' cy='180' r='2.2'/%3E%3Ccircle cx='296' cy='191' r='2.2'/%3E%3Ccircle cx='24' cy='263' r='2.2'/%3E%3Ccircle cx='112' cy='294' r='2.2'/%3E%3Ccircle cx='186' cy='284' r='2.2'/%3E%3Ccircle cx='286' cy='274' r='2.2'/%3E%3C/g%3E%3C/svg%3E") center top/320px;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+@media print{body::before{display:none}}
+.foot{margin-top:96px;padding-top:14px;border-top:2px solid #111;font-size:13px;color:#666}
+main{max-width:1040px;margin:0 auto;padding:44px 20px 96px;counter-reset:sec}
+/* 見出し：題はPlex Monoで大きく、その下に対応データを点でつないだ1行 */
+.hero{margin-bottom:28px}
+h1{font:500 44px/1.15 "IBM Plex Mono",ui-monospace,Consolas,monospace;letter-spacing:-.02em;margin:0 0 14px;color:#111}
+.lead{font-size:18px;max-width:46em;color:#333;margin:0}
+.srcs{list-style:none;display:flex;flex-wrap:wrap;gap:6px 0;margin:18px 0 0;padding:0;font-size:13px;color:#555}
+.srcs li{display:flex;align-items:center}
+.srcs li::before{content:"";width:7px;height:7px;margin:0 8px 0 0;border:1.5px solid #555;border-radius:50%}
+.srcs li:not(:last-child)::after{content:"";width:18px;height:1px;background:#999;margin:0 8px}
+/* 節の見出し：上に太い線、左に通し番号 */
+main>section>h2{display:flex;align-items:baseline;gap:14px;font-size:24px;line-height:1.4;margin:96px 0 18px;padding:14px 0 0;border:0;border-top:2px solid #111;scroll-margin-top:72px}
+main>section>h2::before{counter-increment:sec;content:counter(sec,decimal-leading-zero);font:500 13px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#888;letter-spacing:.04em}
+h2{font-size:19px;margin:56px 0 12px;scroll-margin-top:72px}
+h3{font-size:16px;margin:24px 0 8px}
+h4{font-size:14px;margin:20px 0 6px;color:#444}
+p{margin:8px 0}
+a{color:#1a4d80}
+.lead{font-size:17px}
+.sub{color:#555;font-size:14px}
+/* 目次：上に固定し、いま読んでいる節に線を引く */
+nav{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;gap:4px 22px;margin:28px -20px 0;padding:12px 20px;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid #e3e3e3;font-size:14px}
+nav a{color:#555;text-decoration:none;padding:2px 0;border-bottom:2px solid transparent;transition:color .2s ease-out,border-color .2s ease-out}
+nav a:hover,nav a.on{color:#111;border-bottom-color:#111}
+/* 狭い画面では、目次は折り返さずに横へスクロールし、対応データの表は1データずつ縦に積む */
+@media(max-width:640px){
+nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;white-space:nowrap;gap:18px}
+nav::-webkit-scrollbar{display:none}
+#ds thead{display:none}
+#ds,#ds tbody,#ds tr,#ds td{display:block;width:100%}
+#ds tr{padding:12px 0;border-bottom:1px solid #ddd}
+#ds td{border:0;padding:3px 0}
+}
+/* 節は、画面に入るときに少し下から表示する */
+.rv{opacity:0;transform:translateY(16px);transition:opacity .45s ease-out,transform .45s ease-out}
+.rv.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e6e6e6}
+thead th{font-weight:500;color:#444;background:none;border-bottom:1px solid #111;white-space:nowrap;font-size:13px}
+.mono,code{font:13px "IBM Plex Mono",ui-monospace,Consolas,monospace}
+code{background:#f2f2f2;padding:1px 4px;border-radius:3px}
+.small{font-size:12px;color:#666}
+.ex{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+#qex button{text-align:left}
+button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #c4c4c4;border-radius:4px;background:#fff;color:#222;cursor:pointer;transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out}
+button:hover{border-color:#555;background:#f6f6f6}
+button.go{background:#1c1c1c;border-color:#1c1c1c;color:#fff}
+button.go:hover{background:#000;border-color:#000}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid #1a4d80;outline-offset:1px}
+label{display:block;font-size:13px;color:#444;margin:10px 0 3px}
+select,input,textarea{font:14px/1.5 "IBM Plex Mono",ui-monospace,Consolas,monospace;width:100%;padding:7px 9px;border:1px solid #bbb;border-radius:4px;background:#fff;color:#222;transition:border-color .2s ease-out}
+select:hover,input:hover,textarea:hover,select:focus,input:focus,textarea:focus{border-color:#555}
+textarea{min-height:150px;resize:vertical}
+.hint{font-size:12px;color:#666;margin:2px 0 0}
+.meta{font-size:13px;color:#666;margin:6px 0 0}
+.err{color:#a22}
+
+/* デモ */
+.demo{margin:0;border:1px solid #dcdcdc;border-radius:12px;background:#f6f6f6;padding:32px 36px 20px;box-shadow:0 1px 0 #fff inset,0 18px 40px -28px rgba(0,0,0,.25)}
+.slides{display:grid}
+.slide{grid-area:1/1;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:36px;align-items:center;min-height:380px;opacity:0;visibility:hidden;transition:opacity .35s}
+.slide.on{opacity:1;visibility:visible}
+@media(max-width:820px){.demo{padding:20px 18px 14px}.slide{grid-template-columns:1fr;gap:16px;min-height:0;align-items:start}.slide h2{font-size:24px}}
+.slide .no{font:500 14px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#888;margin:0;letter-spacing:.04em}
+.slide h2{font-size:32px;line-height:1.4;margin:4px 0 12px;padding:0;border:0;letter-spacing:-.01em}
+.slide .cap{font-size:18px;color:#333;margin:0}
+.vis{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:22px 24px;font-size:17px;min-width:0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.caret{display:inline-block;width:2px;height:1.1em;background:#333;vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+.mock-t{width:100%;border-collapse:collapse;font-size:16px}
+.mock-t th,.mock-t td{padding:9px 8px;border-bottom:1px solid #eee;background:none}
+.mock-t tr:last-child>*{border-bottom:0}
+.mock-t th{font-weight:500;color:#666;white-space:nowrap;width:5em}
+.mock-t td:last-child{color:#666;font-size:14px}
+.small-t{font-size:14px;margin-top:6px}
+.small-t td:nth-child(2){font-family:"IBM Plex Mono",monospace;font-size:12px;color:#777}
+.bubble{background:#ececec;border-radius:10px;padding:10px 14px;margin:0 0 12px;font-size:16px}
+.ctl{display:flex;align-items:center;gap:16px;margin-top:16px}
+.who{margin:0 0 6px;font-size:13px;color:#666}
+.who code{font-size:12px}
+.bubble.bq{font-size:19px;min-height:3.4em;margin:0}
+.bubble.ba{background:#fff;border:1px solid #ddd;font-size:15px;margin:0}
+.src{display:block;margin-top:8px;padding-top:6px;border-top:1px solid #eee;font-size:12px;color:#555;word-break:break-all}
+.btns{display:flex;gap:6px}
+.ib{display:grid;place-items:center;width:34px;height:34px;padding:0;border:1px solid #ccc;border-radius:50%;background:#fff;color:#333;cursor:pointer}
+.ib:hover{border-color:#333}
+.ib svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ib svg .f{fill:currentColor;stroke:none}
+.dots{display:flex;gap:6px;flex:1}
+/* 点の代わりの短い線。自動再生中は、表示中のスライドの線が6秒かけて埋まり、埋まると次へ進む */
+.dots button{position:relative;width:36px;height:20px;padding:0;border:0;background:none;cursor:pointer}
+.dots button::before,.dots button::after{content:"";position:absolute;left:0;right:0;top:8px;height:4px;border-radius:2px;background:#d4d4d4}
+.dots button::after{background:#222;transform:scaleX(0);transform-origin:left}
+.dots button[aria-current=true]::after{transform:none}
+.demo.auto .dots button[aria-current=true]::after{animation:fill 6s linear}
+.demo.auto:hover .dots button::after,.demo.auto:has(:focus-visible) .dots button::after{animation-play-state:paused}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cta a{display:inline-block;padding:8px 16px;border:1px solid #333;border-radius:4px;text-decoration:none;color:#222;background:#fff;font-size:15px}
+.cta a.go{background:#333;color:#fff}
+@keyframes blink{50%{opacity:0}}
+/* 検索の図：キーワードから各データへの線と、データ同士のリンクの線 */
+.map{display:block;width:100%;height:auto;font:15px "IBM Plex Sans JP","Hiragino Sans","Yu Gothic UI",sans-serif;overflow:visible}
+#smap{max-width:480px;margin:4px auto 8px}
+.vis:has(>.map){padding:12px 10px}
+.map .spoke{stroke:#ddd;stroke-width:1.2}
+.map .spoke.wait{stroke:#aaa;stroke-dasharray:2 4;animation:march 1s linear infinite}
+.map .spoke.hit{stroke:#222;stroke-dasharray:100;stroke-dashoffset:100;animation:draw .5s ease-out forwards}
+.map .spoke.none,.map .spoke.fail{stroke:#eee}
+.map.focus .spoke{opacity:.3}
+.map .node circle{fill:#fff;stroke:#999;stroke-width:1.5;transition:fill .3s,stroke .3s}
+.map .node.hit circle,.map .node.linked circle{fill:#222;stroke:#222}
+.map .node.cur circle{fill:#222;stroke:#222;r:8}
+.map .nm{fill:#333}
+.map .node.none .nm,.map .node.fail .nm{fill:#aaa}
+.map .ct{fill:#777;font-size:13px}
+.map .center rect{fill:#fff;stroke:#222;stroke-width:1.2}
+.map .center text{fill:#111;font-weight:600}
+.map .link{fill:none;stroke:#222;stroke-width:1.5;stroke-dasharray:100;stroke-dashoffset:100;animation:draw .7s ease-out forwards}
+@keyframes march{to{stroke-dashoffset:-12}}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.map .spoke,.map .link{animation:none!important;stroke-dashoffset:0!important}.map .node circle{transition:none}.slide{transition:none}.caret{animation:none}}
+
+/* 検索してみる */
+.find{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:12px;max-width:640px}
+.find input{font:17px/1.5 inherit;font-family:inherit;padding:10px 12px}
+.find button{font-size:16px;padding:0 22px}
+.explore{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:28px;margin-top:18px;align-items:start}
+@media(max-width:820px){.explore{grid-template-columns:1fr}}
+.grp h3{font-size:14px;margin:18px 0 4px;color:#333}
+.grp h3 span{font-weight:400;color:#777;font-size:12px;margin-left:6px}
+.hits{list-style:none;margin:0;padding:0}
+.hit{display:block;width:100%;text-align:left;margin:4px 0;padding:8px 10px 8px 12px;background:#fff;border:1px solid #e0e0e0;border-left:3px solid #e0e0e0;border-radius:4px;font-size:15px;line-height:1.5}
+.hit:hover{background:#fafafa;border-color:#bbb;border-left-color:#888}
+.hit[aria-current=true]{border-color:#bbb;border-left-color:#111;background:#f6f6f6}
+.hit span{display:block;font:12px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#777;word-break:break-all}
+#detail{border:1px solid #e0e0e0;border-radius:8px;padding:18px 20px;min-width:0;scroll-margin-top:72px;background:#fff;box-shadow:0 12px 32px -24px rgba(0,0,0,.3)}
+@media(min-width:821px){#detail{position:sticky;top:64px;max-height:calc(100vh - 80px);overflow:auto}}
+#detail h3{margin:6px 0 2px;font-size:19px}
+#trail{font-size:13px;color:#666;margin:0}
+#trail button{padding:1px 6px;font-size:13px;border:0;background:none;color:#1a4d80;text-decoration:underline}
+.props th{width:190px;font-weight:400;color:#333;background:none;white-space:normal}
+.props th span{display:block;font:11px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#888;word-break:break-all}
+.props td{word-break:break-word}
+.props td div{margin:0 0 2px}
+.props img{max-height:140px;max-width:100%;display:block;margin:4px 0;border:1px solid #ddd}
+.lk{padding:0;border:0;background:none;color:#1a4d80;text-decoration:underline;text-align:left;font:13px "IBM Plex Mono",ui-monospace,Consolas,monospace;word-break:break-all}
+.lk:hover{background:none;color:#000}
+.lk.named{font-family:inherit;font-size:14px}
+.bn{margin:0 0 6px;padding:2px 0 2px 10px;border-left:2px solid #ddd}
+.bn>div{display:flex;flex-wrap:wrap;gap:0 4px;align-items:baseline}
+.links ul{margin:2px 0 10px;padding-left:20px}
+.links li{margin:2px 0}
+.links b{font-weight:600;font-size:14px}
+
+/* 自分のClaudeで使う */
+.copy{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;margin:8px 0;max-width:820px}
+.copy pre{margin:0;padding:10px 14px;border:1px solid #ddd;border-radius:4px;background:#f8f8f8;font:13px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;overflow:auto;white-space:pre-wrap;word-break:break-all}
+ol.steps{padding-left:24px;margin:8px 0}
+ol.steps li{margin:4px 0}
+ul.qs{list-style:none;padding:0;margin:8px 0}
+ul.qs li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;max-width:820px}
+
+/* Claudeに質問する */
+h2,section[id]{scroll-margin-top:72px}
+.auth{border:0;padding:0;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:6px 24px}
+.auth legend{font-size:13px;color:#444;padding:0;margin-bottom:2px}
+.auth label{display:inline-flex;align-items:center;gap:6px;font-size:15px;color:#222;margin:0;cursor:pointer}
+.auth input{width:auto}
+.cred{display:grid;grid-template-columns:minmax(0,340px) 200px;gap:0 14px;max-width:560px}
+.cred .hint{grid-column:1/-1}
+@media(max-width:600px){.cred{grid-template-columns:1fr}}
+.ask{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;margin-top:8px}
+.ask textarea{min-height:64px;font-family:inherit;font-size:15px}
+#talk{margin-top:14px}
+.q{margin:18px 0 6px;padding:8px 12px;background:#ececec;border-radius:4px;white-space:pre-wrap}
+.a{white-space:pre-wrap;margin:8px 0;word-break:break-word}
+details.tc{margin:4px 0;border:1px solid #e2e2e2;border-radius:4px;background:#fff}
+details.tc summary{cursor:pointer;padding:6px 10px;font-size:14px;color:#333}
+details.tc summary span{font:12px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#888;margin-left:8px}
+details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;max-height:320px;overflow:auto}
+
+/* MCPのツールを試す */
+.panel{display:grid;grid-template-columns:320px 1fr;gap:20px;margin-top:14px;align-items:start}
+@media(max-width:760px){.panel{grid-template-columns:1fr}}
+#desc{font-size:13px;color:#444;margin:8px 0 0}
+#out{margin:0;padding:12px 14px;border:1px solid #ddd;border-radius:4px;background:#f8f8f8;font:13px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;white-space:pre-wrap;word-break:break-all;min-height:260px;max-height:640px;overflow:auto;tab-size:4}
+#out.ng{border-color:#c66;background:#fff5f5}
+#call{font:13px/1.5 "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#555;margin:0 0 6px;word-break:break-all}
+#log{font-size:13px}
+#log li{margin:2px 0}
+#log a{cursor:pointer;text-decoration:underline}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+JP:wght@400;500;700&display=swap">
+</head>
+<body>
+<main>
+<header class="hero">
+<h1>lod-mcp-jp</h1>
+<p class="lead">教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている<span id="n1"></span>つのデータを、ClaudeなどのAIから検索できるようにするMCPサーバーです。</p>
+<ul class="srcs" id="srcs" aria-label="対応データ"></ul>
+</header>
+
+<section class="demo" id="demo" aria-roledescription="カルーセル" aria-label="検索の流れ">
+<div class="slides">
+  <div class="slide on" role="group" aria-roledescription="スライド" aria-label="1／5">
+    <div><p class="no">1／5</p><h2>AIに質問する</h2><p class="cap">このサーバーを追加したClaudeなどのAIに、ふだんの言葉で質問します。</p></div>
+    <div class="vis"><p class="who">Claudeへの質問</p><p class="bubble bq"><span id="typed"></span><i class="caret"></i></p></div>
+  </div>
+  <div class="slide" role="group" aria-roledescription="スライド" aria-label="2／5">
+    <div><p class="no">2／5</p><h2>AIが7つのデータをまとめて検索する</h2><p class="cap">日本で公開されているLinked Open Dataを、AIが直接検索します。「夏目漱石」は6つのデータで見つかります。</p></div>
+    <div class="vis"><svg id="m2" aria-hidden="true"></svg></div>
+  </div>
+  <div class="slide" role="group" aria-roledescription="スライド" aria-label="3／5">
+    <div><p class="no">3／5</p><h2>教科書の単元を集める</h2><p class="cap">教科書LODから、漱石の作品を扱う単元を、学校種・学年・教科書名つきで取り出します。</p></div>
+    <div class="vis"><p class="who">教科書LOD（2020〜2024年検定）</p>
+      <table class="mock-t"><tbody>
+        <tr><th>中学2年</th><td>坊っちゃん</td><td>伝え合う言葉　中学国語２</td></tr>
+        <tr><th>中学3年</th><td>坊っちゃん</td><td>現代の国語 ３</td></tr>
+        <tr><th>高校</th><td>夢十夜</td><td>新 言語文化 ほか</td></tr>
+        <tr><th>高校</th><td>こころ</td><td>精選 文学国語 ほか</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="slide" role="group" aria-roledescription="スライド" aria-label="4／5">
+    <div><p class="no">4／5</p><h2>データをまたいで突き合わせる</h2><p class="cap">教科書の作品名を、Wikidataにある漱石の作品と突き合わせて、発表年を加えます。</p></div>
+    <div class="vis"><svg id="m4" aria-hidden="true"></svg>
+      <table class="mock-t small-t"><tbody>
+        <tr><td>坊っちゃん</td><td>wd:Q1190533</td><td>1906年</td></tr>
+        <tr><td>夢十夜</td><td>wd:Q7699276</td><td>1908年</td></tr>
+        <tr><td>こころ</td><td>wd:Q2623003</td><td>1914年</td></tr>
+      </tbody></table></div>
+  </div>
+  <div class="slide" role="group" aria-roledescription="スライド" aria-label="5／5">
+    <div><p class="no">5／5</p><h2>出典つきで回答する</h2><p class="cap">回答には、根拠にしたデータの名前とURIが付きます。</p>
+      <div class="cta"><a class="go remote" href="#chat" hidden>Claudeに質問する</a><a href="#try">キーワードで検索する</a></div></div>
+    <div class="vis"><p class="who">実行したツール：<code>search</code> → <code>sparql</code>（教科書LOD）→ <code>sparql</code>（Wikidata）</p><p class="who">Claudeの回答</p>
+      <div class="bubble ba">中学校では『坊っちゃん』（1906年発表）が2年と3年の教科書に載っています。高校では『夢十夜』（1908年）が「言語文化」、『こころ』（1914年）が「文学国語」の教科書に載っています（2020〜2024年検定の教科書）。<span class="src">出典：教科書LOD　w3id.org/jp-textbook/AA100000015038 ほか<br>Wikidata　Q1190533（坊つちやん）、Q7699276（夢十夜）、Q2623003（こころ）</span></div></div>
+  </div>
+</div>
+<div class="ctl">
+  <div class="dots" id="dots"></div>
+  <div class="btns">
+    <button type="button" class="ib" id="prev" aria-label="前のスライド"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+    <button type="button" class="ib" id="play"></button>
+    <button type="button" class="ib" id="next" aria-label="次のスライド"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+  </div>
+</div>
+</section>
+
+<nav>
+  <a href="#chat" class="remote" hidden>Claudeに質問する</a>
+  <a href="#try">検索してみる</a>
+  <a href="#use" class="remote" hidden>自分のClaudeで使う</a>
+  <a href="#data">対応データ</a>
+  <a href="#dev">MCPのツールを試す</a>
+</nav>
+
+<section id="chat" class="remote" hidden>
+<h2>Claudeに質問する</h2>
+<p>質問を入力すると、Claudeがこのサーバーのツールを使ってデータを検索し、回答します。使ったツールとその結果も順に表示されます。</p>
+<fieldset class="auth">
+  <legend>利用方法</legend>
+  <label><input type="radio" name="auth" value="key" checked> 自分のAPIキーを使う</label>
+  <label><input type="radio" name="auth" value="pw"> 審査用パスワードを使う</label>
+</fieldset>
+<div id="by-key" class="cred">
+  <div><label for="key">AnthropicのAPIキー</label><input id="key" type="password" autocomplete="off" placeholder="sk-ant-..."></div>
+  <div><label for="model">モデル</label><select id="model"><option value="claude-opus-5-5">Claude Opus 5.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option></select></div>
+  <p class="hint">キーはブラウザからAnthropicのAPIに直接送信されます。<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">APIキーを取得する</a></p>
+</div>
+<div id="by-pw" class="cred" hidden>
+  <div><label for="pw">審査用パスワード</label><input id="pw" type="password" autocomplete="off"></div>
+  <p class="hint">※審査員用</p>
+</div>
+<div class="ex" id="qex"></div>
+<form class="ask" id="ask">
+  <div><label for="q">質問</label><textarea id="q" maxlength="1000"></textarea></div>
+  <button class="go" id="send">質問する</button>
+</form>
+<div id="talk"></div>
+<p class="meta" id="left" hidden></p>
+</section>
+
+<section>
+<h2 id="try">検索してみる</h2>
+<p><span id="n2"></span>つのデータベースを横断して検索します。</p>
+<form class="find" id="sf">
+  <input id="sq" type="search" aria-label="検索キーワード" placeholder="例：葛飾北斎" autocomplete="off">
+  <button class="go" id="sgo">検索</button>
+</form>
+<div class="ex" id="sex"></div>
+<p class="meta" id="sstat" aria-live="polite"></p>
+<svg id="smap" aria-hidden="true" hidden></svg>
+<div class="explore" id="explore" hidden>
+  <div id="sres"></div>
+  <div id="detail" hidden>
+    <p id="trail"></p>
+    <h3 id="dname"></h3>
+    <p class="meta" id="dmeta"></p>
+    <h4>登録されている情報</h4>
+    <div id="dprops"></div>
+    <h4>ほかのデータとのリンク</h4>
+    <div id="dlinks" class="links"></div>
+    <p class="meta"><button type="button" class="lk" id="draw" style="font-family:inherit">ツールの実行結果を見る</button></p>
+  </div>
+</div>
+</section>
+
+<section id="usesec" class="remote" hidden>
+<h2 id="use">自分のClaudeで使う</h2>
+<p>Claudeにこのサーバーを追加すると、会話の中でClaudeがデータを検索して答えるようになります。パスワードは不要です。追加するときに入力するURLは次のとおりです。</p>
+<div class="copy"><pre id="murl"></pre><button type="button" data-copy="murl">コピー</button></div>
+
+<h3>Claudeのアプリ（ブラウザ版・デスクトップ版）</h3>
+<ol class="steps">
+  <li><a href="https://claude.ai/customize/connectors" target="_blank" rel="noopener">コネクタの設定画面</a>を開きます（英語表示ではCustomize → Connectors）。</li>
+  <li>追加ボタン（+ Add）を押し、カスタムコネクタの追加（Add custom connector）を選びます。</li>
+  <li>名前とURLを入力して、次へ（Continue）進みます。名前は自由に決められます。</li>
+  <li>認証（Authentication）でサインインなし（No sign in）を選び、追加（Add）を押します。</li>
+  <li>チャット画面の入力欄にある「+」からコネクタ（Connectors）を開き、追加したコネクタをオンにします。</li>
+</ol>
+<p class="meta">無料プランでは、カスタムコネクタを1つまで追加できます。</p>
+
+<h3>Claude Code</h3>
+<div class="copy"><pre id="mcmd"></pre><button type="button" data-copy="mcmd">コピー</button></div>
+
+<h3>追加したあとの質問例</h3>
+<ul class="qs" id="uq"></ul>
+</section>
+
+<section>
+<h2 id="data">対応データ</h2>
+<table id="ds"><thead><tr><th>データ</th><th>内容</th><th>利用条件と出典の書き方</th></tr></thead><tbody></tbody></table>
+</section>
+
+<section>
+<h2 id="dev">MCPのツールを試す</h2>
+<p>AIが使うのと同じ<span id="n3"></span>つのツールを、引数を指定して実行できます。AIが受け取る結果がそのまま表示されます。例を選ぶと、引数が入力された状態で実行します。</p>
+<div class="ex" id="ex"></div>
+<div class="panel">
+  <form id="f">
+    <label for="tool">ツール</label>
+    <select id="tool"></select>
+    <p id="desc"></p>
+    <div id="args"></div>
+    <p style="margin-top:14px"><button class="go" id="run">実行</button></p>
+  </form>
+  <div>
+    <p id="call"></p>
+    <pre id="out">ここに結果が表示されます。</pre>
+    <ol id="log"></ol>
+  </div>
+</div>
+</section>
+<footer class="foot">このサーバーとページのコードは MIT No Attribution（MIT-0）で公開しています。取得したデータの利用条件は、<a href="#data">対応データ</a>の表のとおりデータごとに異なります。</footer>
+</main>
+<script type="module">
+import { TOOLS, DATASET_IDS, call } from '../src/tools.js';
+import { DATASETS, byId } from '../src/datasets.js';
+import { search, resource, links, expand, datasetOf, shorten } from '../src/core.js';
+
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(k => k != null)); return e; };
+const ext = (href, text) => el('a', { href, textContent: text, target: '_blank', rel: 'noopener' });
+const clean = s => String(s).replace(/@[A-Za-z-]+$/, '');
+const bare = s => { const t = String(s).replace(/^<|>$/g, ''); try { return decodeURI(t); } catch { return t; } };
+const nameOf = id => byId(id)?.name || id;
+
+for (const d of DATASETS) $('srcs').append(el('li', { textContent: d.name.replace(/（.*）$/, '') }));
+$('n1').textContent = $('n2').textContent = DATASETS.length; $('n3').textContent = TOOLS.length;
+
+// ---- 対応データ
+for (const d of DATASETS) $('ds').tBodies[0].append(el('tr', {}, el('td', {}, ext(d.home, d.name), el('div', { className: 'small', textContent: d.by }), el('div', { className: 'small mono', textContent: d.id })), el('td', { textContent: d.about }), el('td', { textContent: d.license })));
+
+// ---- 検索の図。キーワードを中央に、データを周りに置き、検索とリンクの様子を線で描く
+const SHORT = { textbook: '教科書', 'jp-cos': '学習指導要領', ndla: '国立国会図書館', jps: 'ジャパンサーチ', 'dbpedia-ja': 'DBpedia', madb: 'メディア芸術', wikidata: 'Wikidata' };
+const ORDER = ['ndla', 'jps', 'wikidata', 'dbpedia-ja', 'madb', 'jp-cos', 'textbook'].filter(id => DATASETS.some(d => d.id === id)).concat(DATASETS.map(d => d.id).filter(id => !SHORT[id]));
+const sv = (tag, attrs, parent) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); parent.append(e); return e; };
+function makeMap(svg) {
+  const W = 440, H = 250, cx = W / 2, cy = 128, rx = 150, ry = 88;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.classList.add('map'); svg.replaceChildren();
+  const gLinks = sv('g', {}, svg), gSpokes = sv('g', {}, svg), gNodes = sv('g', {}, svg), center = sv('g', { class: 'center' }, svg);
+  const cbox = sv('rect', { rx: 4, height: 30, y: cy - 15 }, center), ctext = sv('text', { x: cx, y: cy + 5, 'text-anchor': 'middle' }, center);
+  const nodes = new Map();
+  ORDER.forEach((id, i) => {
+    const a = -Math.PI / 2 + i * 2 * Math.PI / ORDER.length, x = cx + rx * Math.cos(a), y = cy + ry * Math.sin(a);
+    const spoke = sv('line', { x1: cx, y1: cy, x2: x, y2: y, pathLength: 100, class: 'spoke' }, gSpokes);
+    const g = sv('g', { class: 'node' }, gNodes); sv('circle', { cx: x, cy: y, r: 6 }, g);
+    // ラベルは点の上（上半分）か下（下半分）に置く
+    const t = sv('text', { x, y: y < cy ? y - 13 : y + 23, 'text-anchor': 'middle' }, g);
+    sv('tspan', { class: 'nm' }, t).textContent = SHORT[id] || id;
+    const ct = sv('tspan', { class: 'ct' }, t);
+    nodes.set(id, { x, y, g, spoke, ct });
+  });
+  const setCenter = text => {
+    const t = text.length > 16 ? text.slice(0, 16) + '…' : text, w = [...t].reduce((n, c) => n + (c.charCodeAt(0) > 255 ? 14 : 8), 0) + 28;
+    ctext.textContent = t; cbox.setAttribute('width', w); cbox.setAttribute('x', cx - w / 2);
+  };
+  return {
+    // 検索を始める。すべての線を「検索中」にする
+    reset(word) { setCenter(word); gLinks.replaceChildren(); svg.classList.remove('focus'); for (const n of nodes.values()) { n.g.setAttribute('class', 'node'); n.spoke.setAttribute('class', 'spoke wait'); n.ct.textContent = ''; } },
+    // 1つのデータの結果。kind は hit（見つかった）・none（見つからなかった）・fail（応答がなかった）
+    state(id, kind, note) { const n = nodes.get(id); if (!n) return; n.spoke.setAttribute('class', 'spoke ' + kind); n.g.setAttribute('class', 'node ' + kind); n.ct.textContent = note ? ' ' + note : ''; },
+    // 1件を開いた。中央にその名前を出し、データの点を強調する
+    focus(id, label) { setCenter(label); gLinks.replaceChildren(); svg.classList.add('focus'); for (const [k, n] of nodes) { n.g.setAttribute('class', 'node' + (k === id ? ' cur' : '')); n.ct.textContent = ''; } },
+    label(text) { setCenter(text); },
+    // データ同士のリンクを、中央に少し寄せた曲線で描く
+    link(from, to, i = 0, note = '') {
+      const a = nodes.get(from), b = nodes.get(to); if (!a || !b || from === to) return;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const path = sv('path', { d: `M${a.x},${a.y} Q${mx + (cx - mx) * .5},${my + (cy - my) * .5} ${b.x},${b.y}`, pathLength: 100, class: 'link' }, gLinks);
+      path.style.animationDelay = `${i * .2}s`;
+      setTimeout(() => { if (path.isConnected) { b.g.classList.add('linked'); if (note) b.ct.textContent = ' ' + note; } }, calmMotion ? 0 : i * 200 + 500);
+    },
+  };
+}
+const calmMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const smap = makeMap($('smap'));
+
+// ---- 検索してみる
+// よく使われるプロパティには、日本語の名前を添える
+const S = 'schema.org/', DC = 'http://purl.org/dc/terms/', SK = 'http://www.w3.org/2004/02/skos/core#', RS = 'http://www.w3.org/2000/01/rdf-schema#';
+const PROP = {
+  [RS + 'label']: '名前', [RS + 'seeAlso']: '参照', [RS + 'comment']: '説明', 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type': '種類', 'http://www.w3.org/2002/07/owl#sameAs': '同じもの',
+  [SK + 'prefLabel']: '見出し', [SK + 'altLabel']: '別名', [SK + 'broader']: '上位語', [SK + 'narrower']: '下位語', [SK + 'related']: '関連語', [SK + 'exactMatch']: '同じもの', [SK + 'closeMatch']: 'ほぼ同じもの',
+  [DC + 'title']: 'タイトル', [DC + 'creator']: '作者', [DC + 'subject']: '主題', [DC + 'description']: '説明', [DC + 'created']: '作成日', [DC + 'modified']: '更新日', [DC + 'source']: '出典', [DC + 'publisher']: '出版者',
+  'http://xmlns.com/foaf/0.1/name': '名前', 'http://xmlns.com/foaf/0.1/primaryTopic': 'この典拠が表す対象',
+  'http://www.wikidata.org/prop/direct/P349': '国立国会図書館典拠ID', 'http://www.wikidata.org/prop/direct-normalized/P349': '国立国会図書館典拠ID',
+};
+for (const [k, v] of Object.entries({ name: '名前', description: '説明', creator: '作者', publisher: '出版者', datePublished: '公開日', image: '画像', url: 'URL', about: '主題', birthDate: '生年', deathDate: '没年', temporal: '時代', spatial: '場所', sameAs: '同じもの', author: '著者', genre: 'ジャンル' })) PROP['http://' + S + k] = PROP['https://' + S + k] = v;
+const NAME = [RS + 'label', 'http://' + S + 'name', 'https://' + S + 'name', SK + 'prefLabel', 'http://xmlns.com/foaf/0.1/name', DC + 'title'];
+const propName = (ctx, p) => PROP[expand(ctx, p)] || bare(p);
+const XL = 'http://www.w3.org/2008/05/skos-xl#';
+Object.assign(PROP, { 'http://purl.org/dc/terms/date': '日付', 'http://purl.org/linked-data/cube#order': '並び順', 'http://schema.org/workExample': '掲載', 'http://schema.org/duration': '時数', 'https://w3id.org/jp-textbook/subject': '科目', 'https://w3id.org/jp-textbook/teachingUnitType': '単元の種類', 'https://w3id.org/jp-cos/originalCosItem': '学習指導要領の項目（元の対応）', 'https://w3id.org/jp-textbook/cosMappingDescription': '学習指導要領との対応（記号）', 'https://w3id.org/jp-cos/sectionNumberHierarchy': '位置', 'https://w3id.org/jp-cos/commentaryPage': '解説のページ', [XL + 'prefLabel']: '見出し', [XL + 'altLabel']: '別名', [XL + 'literalForm']: '表記', 'http://ndl.go.jp/dcndl/terms/transcription': '読み', 'http://schema.org/pagination': 'ページ', 'http://schema.org/isPartOf': '掲載先', 'https://w3id.org/jp-cos/cosItem': '学習指導要領の項目', 'https://w3id.org/jp-textbook/grade': '学年', 'https://w3id.org/jp-textbook/school': '学校種', 'https://w3id.org/jp-textbook/subjectArea': '教科', 'https://w3id.org/jp-textbook/authorizedYear': '検定年', 'https://w3id.org/jp-cos/sectionText': '本文', 'https://w3id.org/jp-cos/grade': '学年', 'https://mediaarts-db.artmuseums.go.jp/data/property#ndla': '国立国会図書館の典拠' });
+const IMG = ['http://' + S + 'image', 'https://' + S + 'image'];
+
+for (const t of ['葛飾北斎', '夏目漱石', 'ごんぎつね', '源氏物語', '人形劇']) { const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { $('sq').value = t; find(t); }; $('sex').append(b); }
+
+let findNo = 0, lastText = '';
+async function find(text) {
+  text = text.trim(); if (!text) return;
+  const no = ++findNo; lastText = text;
+  $('explore').hidden = false; $('detail').hidden = true; trail.length = 0; $('sres').replaceChildren();
+  $('smap').removeAttribute('hidden'); smap.reset(text);  // SVGには hidden プロパティがないので、属性を外す
+  const slots = new Map(DATASETS.map(d => [d.id, el('div', { className: 'grp' })]));
+  $('sres').append(...slots.values());
+  const none = [], bad = []; let done = 0, found = 0;
+  const tailLine = el('p', { className: 'meta' }); $('sres').append(tailLine);
+  const status = () => {
+    $('sstat').textContent = done < DATASETS.length ? `${DATASETS.length}つのデータを検索しています（${done}つ完了）` : found ? `${found}つのデータで見つかりました。` : '見つかりませんでした。';
+    tailLine.replaceChildren(...[none.length ? el('span', { textContent: `見つからなかったデータ：${none.join('、')}` }) : null, none.length && bad.length ? el('br') : null, bad.length ? el('span', { textContent: `応答がなかったデータ：${bad.join('、')}` }) : null].filter(Boolean));
+  };
+  status();
+  await Promise.all(DATASETS.map(async d => {
+    let r; try { r = await search(d.id, text, { limit: 5, timeout: 15000 }); } catch (e) { r = { error: e.message }; }
+    if (no !== findNo) return;
+    done++;
+    if (r.error) { bad.push(d.name); smap.state(d.id, 'fail', '応答なし'); }
+    else if (!r.count) { none.push(d.name); smap.state(d.id, 'none', 'なし'); }
+    else {
+      found++; smap.state(d.id, 'hit', `${r.count}件`);
+      const ul = el('ul', { className: 'hits' });
+      for (const h of r.hits) {
+        const full = expand(d.id, h.uri) || bare(h.uri), label = clean(h.label);
+        const b = el('button', { type: 'button', className: 'hit' }, label, el('span', { textContent: bare(h.type || '') }));
+        b.onclick = () => { trail.length = 0; go(d.id, full, label); if (matchMedia('(max-width:820px)').matches) $('detail').scrollIntoView(); };
+        b.dataset.uri = full; ul.append(el('li', {}, b));
+      }
+      slots.get(d.id).append(el('h3', {}, d.name, el('span', { textContent: d.by })), ul);
+    }
+    status();
+  }));
+}
+$('sf').onsubmit = e => { e.preventDefault(); find($('sq').value); };
+
+// 1件を開いて、内容と、ほかのデータとのリンクを表示する
+const trail = []; let goNo = 0;
+// 値を1つ表示する。URIなら、このページで開けるデータはボタンに、それ以外は外部へのリンクにする
+function value(x, pUri) {
+  if (!x.uri) return el('div', { textContent: clean(x.o) });
+  const ds = datasetOf(x.uri), box = el('div'), text = x.label || bare(x.o);
+  if (IMG.includes(pUri) || /\.(jpe?g|png|gif|webp)(\?.*)?$/i.test(x.uri) || /Special:FilePath\//.test(x.uri)) { const im = el('img', { src: x.uri, alt: '', loading: 'lazy' }); im.onerror = () => im.remove(); box.append(im); }
+  if (ds) { const b = el('button', { type: 'button', className: 'lk' + (x.label ? ' named' : ''), textContent: text }); b.onclick = () => go(ds, x.uri, x.label); box.append(b); }
+  else box.append(el('span', { className: x.label ? '' : 'mono' }, ext(x.uri, text)));
+  if (x.label) box.append(el('span', { className: 'small mono', textContent: '　' + bare(x.o) }));
+  return box;
+}
+// 空白ノード（別名の表記と読みなど）は、プロパティと値を並べて1件にまとめる
+const subValue = (id, x) => el('div', { className: 'bn' }, ...x.sub.map(y => el('div', {}, el('span', { className: 'small', textContent: (PROP[expand(id, y.p)] || bare(y.p)) + '：' }), y.uri ? value(y, expand(id, y.p)).firstChild : clean(y.o))));
+function linkItem(x, note) {
+  const li = el('li'), text = x.label || bare(x.dataset ? shorten(byId(x.dataset), x.raw) : x.uri);
+  if (x.dataset) { const b = el('button', { type: 'button', className: 'lk' + (x.label ? ' named' : ''), textContent: text }); b.onclick = () => go(x.dataset, x.raw, x.label); li.append(b); }
+  else li.append(el('span', { className: 'mono' }, ext(x.raw, text)));
+  if (note) li.append(el('span', { className: 'small', textContent: '　' + note }));
+  return li;
+}
+const grouped = (items, title, ctx) => {
+  const by = new Map(); for (const x of items) { const k = x.dataset || ''; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+  return [el('p', { style: 'margin:10px 0 2px' }, el('b', { textContent: title })), ...[...by].flatMap(([k, xs]) => [el('div', { className: 'small', textContent: k ? nameOf(k) : '外部サイト' }), el('ul', {}, ...xs.map(x => linkItem(x, propName(ctx === 'in' ? x.dataset : ctx, x.p))))])];
+};
+async function go(id, uri, label) {
+  const no = ++goNo, d = byId(id);
+  const at = trail.findIndex(t => t.id === id && t.uri === uri);
+  if (at >= 0) trail.length = at + 1; else trail.push({ id, uri, label: label || bare(shorten(d, uri)) });
+  const cur = trail[trail.length - 1];
+  const drawTrail = () => $('trail').replaceChildren(...(trail.length > 1 ? trail.flatMap((t, i) => { if (i === trail.length - 1) return [`${t.label}（${nameOf(t.id)}）`]; const b = el('button', { type: 'button', textContent: `${t.label}（${nameOf(t.id)}）` }); b.onclick = () => go(t.id, t.uri); return [b, ' → ']; }) : []));
+  $('detail').hidden = false; $('dname').textContent = cur.label; drawTrail(); smap.focus(id, cur.label);
+  $('dmeta').replaceChildren(d.name, '　', el('span', { className: 'mono' }, ext(uri, bare(uri))));
+  $('dprops').replaceChildren(el('p', { className: 'meta', textContent: '読み込み中です' }));
+  $('dlinks').replaceChildren(el('p', { className: 'meta', textContent: `ほかの${DATASETS.length - 1}つのデータを検索しています` }));
+  for (const b of document.querySelectorAll('.hit')) b.setAttribute('aria-current', b.dataset.uri === uri);
+  $('draw').onclick = () => { form('find_links', { dataset: id, uri }); run(); $('dev').scrollIntoView(); };
+
+  resource(id, uri).then(r => {
+    if (no !== goNo) return;
+    const FIRST = [...NAME, 'http://www.w3.org/1999/02/22-rdf-syntax-ns#type', 'http://schema.org/description', 'https://schema.org/description', 'http://www.w3.org/2000/01/rdf-schema#comment'];
+    const rank = x => { const i = FIRST.indexOf(x.pUri); return i < 0 ? FIRST.length : i; };
+    const by = new Map(); for (const x of [...r.properties].sort((a, b) => rank(a) - rank(b))) { if (!by.has(x.pUri)) by.set(x.pUri, []); by.get(x.pUri).push(x); }
+    const tb = el('tbody');
+    for (const [pUri, xs] of by) {
+      const name = PROP[pUri] || xs[0].pLabel, nodes = xs.map(x => x.sub ? subValue(id, x) : value(x, pUri)), td = el('td');
+      td.append(...nodes.slice(0, 8)); if (nodes.length > 8) td.append(el('details', {}, el('summary', { className: 'small', textContent: `ほか${nodes.length - 8}件` }), ...nodes.slice(8)));
+      tb.append(el('tr', {}, el('th', {}, name || bare(xs[0].p), name ? el('span', { textContent: bare(xs[0].p) }) : null), td));
+    }
+    $('dprops').replaceChildren(el('table', { className: 'props' }, tb));
+    if (r.name && !label) { cur.label = clean(r.name); $('dname').textContent = cur.label; drawTrail(); smap.label(cur.label); }
+  }).catch(e => { if (no === goNo) $('dprops').replaceChildren(el('p', { className: 'meta', textContent: e.message })); });
+
+  links(id, uri).then(r => {
+    if (no !== goNo) return;
+    const per = new Map(); for (const x of [...r.out, ...r.incoming]) if (x.dataset && x.dataset !== id) per.set(x.dataset, (per.get(x.dataset) || 0) + 1);
+    [...per].forEach(([ds, n], i) => smap.link(id, ds, i, `${n}件`));
+    const nodes = [...(r.out.length ? grouped(r.out, 'このデータからのリンク', id) : []), ...(r.incoming.length ? grouped(r.incoming, 'ほかのデータからのリンク', 'in') : [])];
+    $('dlinks').replaceChildren(...(nodes.length ? nodes : [el('p', { className: 'meta', textContent: 'ほかのデータとのリンクは見つかりませんでした。' })]));
+  }).catch(e => { if (no === goNo) $('dlinks').replaceChildren(el('p', { className: 'meta', textContent: e.message })); });
+}
+
+// ---- MCPのツールを試す。例は、1つの質問に答えるときの実行順に並べてある
+const EX = [
+  ['葛飾北斎をすべてのデータで検索する', 'search', { text: '葛飾北斎', limit: 3 }],
+  ['国立国会図書館の典拠から、ほかのデータへのリンクを調べる', 'find_links', { dataset: 'ndla', uri: 'ndlna:00270331' }],
+  ['ジャパンサーチで葛飾北斎の版画を検索する', 'sparql', { dataset: 'jps', query: 'SELECT ?s ?label ?when WHERE {\n  ?s schema:creator chname:葛飾北斎 ; a type:版画 ; rdfs:label ?label .\n  OPTIONAL { ?s schema:temporal ?when }\n} LIMIT 15' }],
+  ['教科書の単元「ごんぎつね」を検索する', 'search', { text: 'ごんぎつね', dataset: 'textbook', limit: 5 }],
+  ['学習指導要領の細目から、対応する教科書の単元を調べる', 'find_links', { dataset: 'jp-cos', uri: 'cs:82102D3118000000' }],
+  ['学習指導要領LODの構造を確認する', 'describe_dataset', { dataset: 'jp-cos' }],
+  ['メディア芸術データベースでテレビアニメを検索する', 'search', { text: 'ドラえもん', dataset: 'madb', type: 'class:AnimationTVRegularSeries', limit: 5 }],
+];
+
+for (const t of TOOLS) $('tool').append(el('option', { value: t.name, textContent: `${t.name}　${t.title}` }));
+
+function form(name, values = {}) {
+  const t = TOOLS.find(x => x.name === name);
+  $('tool').value = name; $('desc').textContent = t.description; $('args').replaceChildren();
+  for (const [k, a] of Object.entries(t.input)) {
+    let inp;
+    if (a.type === 'dataset') { inp = el('select', {}); if (a.optional) inp.append(el('option', { value: '', textContent: '（すべてのデータ）' })); for (const id of DATASET_IDS) inp.append(el('option', { value: id, textContent: id })); }
+    else if (a.long) inp = el('textarea', { spellcheck: false });
+    else inp = el('input', { type: a.type === 'int' ? 'number' : 'text', spellcheck: false });
+    inp.id = 'a_' + k; inp.dataset.key = k; inp.dataset.kind = a.type;
+    if (values[k] != null) inp.value = values[k];
+    $('args').append(el('label', { htmlFor: inp.id, textContent: k + (a.optional ? '（省略可）' : '') }), inp, el('p', { className: 'hint', textContent: a.desc || '' }));
+  }
+}
+const read = () => Object.fromEntries([...$('args').querySelectorAll('[data-key]')].filter(i => i.value !== '').map(i => [i.dataset.key, i.dataset.kind === 'int' ? Number(i.value) : i.value]));
+
+const history = [];
+async function run() {
+  const name = $('tool').value, args = read();
+  $('run').disabled = true; $('out').className = ''; $('out').textContent = '実行中…';
+  $('call').textContent = `${name}(${JSON.stringify(args)})`;
+  const t = performance.now(), r = await call(name, args), sec = ((performance.now() - t) / 1000).toFixed(1);
+  $('out').textContent = r.text; $('out').className = r.ok ? '' : 'ng'; $('run').disabled = false;
+  history.unshift({ name, args });
+  const a = el('a', { textContent: `${name}(${JSON.stringify(args).slice(0, 90)})` }); const h = history[0];
+  a.onclick = () => { form(h.name, h.args); run(); };
+  $('log').prepend(el('li', {}, a, ` ${sec}秒`));
+}
+
+$('tool').onchange = () => form($('tool').value);
+$('f').onsubmit = e => { e.preventDefault(); run(); };
+for (const [label, name, args] of EX) { const b = el('button', { type: 'button', textContent: label }); b.onclick = () => { form(name, args); run(); }; $('ex').append(b); }
+form('search', { text: '葛飾北斎', limit: 3 });
+
+// ---- コピーのボタン
+async function copy(text, btn) {
+  try { await navigator.clipboard.writeText(text); } catch { const t = el('textarea', { value: text }); document.body.append(t); t.select(); document.execCommand('copy'); t.remove(); }
+  const old = btn.textContent; btn.textContent = 'コピーしました'; setTimeout(() => { btn.textContent = old; }, 1500);
+}
+for (const b of document.querySelectorAll('[data-copy]')) b.onclick = () => copy($(b.dataset.copy).textContent, b);
+
+// ---- リモート版（Cloudflare Workers）。?api= で接続先を変えられる
+const REMOTE_DEFAULT = 'https://lod-mcp-jp.subara3.workers.dev';
+const PARAMS = new URLSearchParams(location.search);
+const REMOTE = (PARAMS.get('api') || REMOTE_DEFAULT).replace(/\/$/, '');
+if (REMOTE) {
+  for (const e of document.querySelectorAll('.remote')) e.hidden = false;
+  $('murl').textContent = REMOTE + '/mcp';
+  $('mcmd').textContent = `claude mcp add --transport http lod ${REMOTE}/mcp`;
+  const QEX = [
+    '夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているのはどれ？それぞれ何年に発表された作品？',
+    '小学4年の国語で「ごんぎつね」を学ぶと、学習指導要領ではどんな力を身につけることになっている？',
+    '手塚治虫が原作のテレビアニメを、放送が始まった順に10作品並べて',
+    'ジャパンサーチにある葛飾北斎の版画のうち、制作年が分かるものを古い順に教えて',
+    '国立国会図書館の件名「人形劇」の上位語と下位語を調べて、関連する資料をジャパンサーチで探して',
+  ];
+  for (const t of QEX) {
+    const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { $('q').value = t; $('q').focus(); }; $('qex').append(b);
+    const c = el('button', { type: 'button', textContent: 'コピー' }); c.onclick = () => copy(t, c); $('uq').append(el('li', {}, el('span', { textContent: t }), c));
+  }
+  // ツールの実行内容を、文で表示する
+  const SAY = {
+    list_datasets: () => 'データの一覧を取得',
+    describe_dataset: a => `${nameOf(a.dataset)}の構造を確認`,
+    describe_class: a => `${nameOf(a.dataset)}の${a.class}のプロパティを確認`,
+    search: a => `「${a.text}」を${a.dataset ? nameOf(a.dataset) + 'で' : 'すべてのデータで'}検索`,
+    get_resource: a => `${nameOf(a.dataset)}の${a.uri}の内容を取得`,
+    find_links: a => `${a.uri}とほかのデータのリンクを調査`,
+    sparql: a => `${nameOf(a.dataset)}にSPARQLクエリを送信`,
+  };
+  const linkify = (node, text) => { for (const part of text.split(/(https?:\/\/[^\s<>）」、。]+)/)) node.append(/^https?:\/\//.test(part) ? ext(part, part) : part); };
+  const talk = [];
+  const mode = () => document.querySelector('input[name=auth]:checked').value;
+  for (const r of document.querySelectorAll('input[name=auth]')) r.onchange = () => { $('by-key').hidden = mode() !== 'key'; $('by-pw').hidden = $('left').hidden = mode() !== 'pw'; };
+  const showLeft = u => { $('left').textContent = `審査用の利用枠：${u.used_usd}／${u.budget_usd}ドル、本日${u.used_today}／${u.daily_limit}回`; };
+  $('ask').onsubmit = async e => {
+    e.preventDefault();
+    const q = $('q').value.trim(); if (!q) return;
+    const byKey = mode() === 'key', secret = $(byKey ? 'key' : 'pw');
+    if (!secret.value.trim()) { secret.focus(); return; }
+    $('send').disabled = true; $('q').value = '';
+    $('talk').append(el('div', { className: 'q', textContent: q }));
+    const box = el('div', {}), wait = el('p', { className: 'meta', textContent: 'Claudeが検索しています' }); $('talk').append(box, wait);
+    let text = '', last = null, cur = null;
+    const flush = () => { if (cur) { cur.replaceChildren(); linkify(cur, cur.dataset.t); } };
+    const fail = m => box.append(el('p', { className: 'err', textContent: m }));
+    const handle = ev => {
+      if (ev.type === 'text') { if (!cur) { cur = el('div', { className: 'a' }); cur.dataset.t = ''; box.append(cur); } cur.dataset.t += ev.text; cur.textContent = cur.dataset.t; text += ev.text; }
+      else if (ev.type === 'tool') { flush(); cur = null; let say = ev.name; try { say = SAY[ev.name]?.(ev.input || {}) || ev.name; } catch {} last = el('details', { className: 'tc' }, el('summary', {}, say, el('span', { textContent: ev.name })), el('pre', { textContent: `${ev.name}(${JSON.stringify(ev.input, null, 1)})` })); box.append(last); }
+      else if (ev.type === 'result') { (last || box).append(el('pre', { className: ev.error ? 'err' : '', textContent: ev.text + (ev.cut ? '\n…（以下省略）' : '') })); }
+      else if (ev.type === 'error') fail(ev.text);
+      else if (ev.type === 'done') { flush(); box.append(el('p', { className: 'meta', textContent: `${ev.model}　入力${ev.tokens.input_tokens + ev.tokens.cache_read_input_tokens + ev.tokens.cache_creation_input_tokens}トークン・出力${ev.tokens.output_tokens}トークン　約${ev.usd}ドル` })); if (ev.usage) showLeft(ev.usage); }
+      wait.scrollIntoView({ block: 'nearest' });
+    };
+    const messages = [...talk, { role: 'user', content: q }].slice(-7);
+    try {
+      if (byKey) {
+        // 自分のAPIキー：ブラウザからClaude APIを直接呼び出す。処理はWorkerと同じもの（src/chat.js）
+        const [{ default: Anthropic }, { runChat }] = await Promise.all([import('./vendor/anthropic.js'), import('../src/chat.js')]);
+        const client = new Anthropic({ apiKey: secret.value.trim(), dangerouslyAllowBrowser: true });
+        const r = await runChat(client, { model: $('model').value, mcpUrl: REMOTE + '/mcp', messages, send: async ev => handle(ev) });
+        handle({ type: 'done', model: r.model, tokens: r.tokens, usd: Math.round(r.usd * 10000) / 10000 });
+      } else {
+        // 審査用パスワード：Workerに登録されたAPIキーで実行する
+        const res = await fetch(REMOTE + '/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + secret.value }, body: JSON.stringify({ messages }) });
+        if (!res.ok) { const j = await res.json().catch(() => ({})); fail(j.error || `失敗しました（${res.status}）`); if (j.usage) showLeft(j.usage); return; }
+        const reader = res.body.getReader(), dec = new TextDecoder(); let buf = '';
+        for (;;) {
+          const { done, value: chunk } = await reader.read(); if (done) break;
+          buf += dec.decode(chunk, { stream: true });
+          let i; while ((i = buf.indexOf('\n\n')) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 2); if (line.startsWith('data: ')) handle(JSON.parse(line.slice(6))); }
+        }
+      }
+      if (text) talk.push({ role: 'user', content: q }, { role: 'assistant', content: text });
+    } catch (err) { fail('通信に失敗しました：' + err.message); }
+    finally { wait.remove(); $('send').disabled = false; }
+  };
+}
+
+// ---- デモのカルーセル
+{
+  const slides = [...document.querySelectorAll('.slide')], calm = calmMotion, WORD = '夏目漱石', QUESTION = '夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているのはどれ？それぞれ何年に発表された作品？';
+  const m2 = makeMap($('m2')), m4 = makeMap($('m4')); let later = [];
+  const at = (ms, f) => later.push(setTimeout(f, calm ? 0 : ms));
+  // 2枚目：7つのデータを検索し、学習指導要領LOD以外で見つかる
+  function search2() { m2.reset(WORD); ['textbook', 'wikidata', 'ndla', 'jps', 'dbpedia-ja', 'madb', 'jp-cos'].forEach((id, i) => at(700 + i * 260, () => m2.state(id, id === 'jp-cos' ? 'none' : 'hit', id === 'jp-cos' ? 'なし' : ''))); }
+  // 4枚目：教科書LODの作品名を、Wikidataの作品と突き合わせる
+  function links4() { m4.focus('textbook', WORD); at(300, () => m4.link('textbook', 'wikidata', 0, '発表年')); }
+  let cur = 0, playing = !calm, typing = 0;
+  const dots = slides.map((_, i) => { const b = el('button', { type: 'button' }); b.setAttribute('aria-label', `${i + 1}枚目を表示`); b.onclick = () => { stop(); show(i); }; $('dots').append(b); return b; });
+  function type() { clearInterval(typing); if (calm) { $('typed').textContent = QUESTION; return; } let n = 0; $('typed').textContent = ''; typing = setInterval(() => { $('typed').textContent = QUESTION.slice(0, ++n); if (n >= QUESTION.length) clearInterval(typing); }, 70); }
+  function show(i) {
+    cur = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', k !== cur); });
+    dots.forEach((b, k) => b.setAttribute('aria-current', k === cur));
+    later.forEach(clearTimeout); later = [];
+    if (cur === 0) type();
+    if (cur === 1) search2();
+    if (cur === 3) links4();
+  }
+  const PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect class="f" x="4" y="3" width="3" height="10" rx="1"/><rect class="f" x="9" y="3" width="3" height="10" rx="1"/></svg>';
+  const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="f" d="M5 3.2v9.6L13 8z"/></svg>';
+  function setPlay(on) {
+    playing = on;
+    $('play').innerHTML = on ? PAUSE : PLAY; $('play').setAttribute('aria-label', on ? '自動再生を止める' : '自動再生する');
+    // 線の動きを最初からやり直す
+    $('demo').classList.remove('auto'); void $('demo').offsetWidth; $('demo').classList.toggle('auto', on);
+  }
+  const stop = () => setPlay(false);
+  // 線が埋まったら次のスライドへ
+  $('dots').addEventListener('animationend', e => { if (e.animationName === 'fill' && playing) show(cur + 1); });
+  $('prev').onclick = () => { stop(); show(cur - 1); };
+  $('next').onclick = () => { stop(); show(cur + 1); };
+  $('play').onclick = () => setPlay(!playing);
+  show(0); setPlay(playing);
+}
+
+// ---- 目次に、いま読んでいる節を示す。節は画面に入るときに表示する
+{
+  const links = [...document.querySelectorAll('nav a')], secs = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { const id = '#' + e.target.id; links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === id)); } }, { rootMargin: '-30% 0px -60% 0px' });
+  secs.forEach(x => io.observe(x));
+  const rv = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); rv.unobserve(e.target); } }, { rootMargin: '0px 0px -8% 0px' });
+  for (const x of document.querySelectorAll('main>section:not(.demo)')) { x.classList.add('rv'); rv.observe(x); }
+}
+
+// ?q= つきで開いたら、そのキーワードで検索する
+if (PARAMS.get('q')) { $('sq').value = PARAMS.get('q'); find(PARAMS.get('q')); }
+</script>
+</body>
+</html>

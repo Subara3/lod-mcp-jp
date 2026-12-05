@@ -1,0 +1,23 @@
+# 毎日、公開しているMCPサーバーと7つのSPARQLエンドポイントが動いているかを確かめる。
+# 失敗すると、GitHubからリポジトリの持ち主に通知が届く
+name: 動作確認
+on:
+  schedule:
+    - cron: '0 21 * * *'   # 日本時間の毎朝6時
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 公開しているMCPサーバー
+        run: node test/remote.mjs https://lod-mcp-jp.subara3.workers.dev
+      - name: 7つのSPARQLエンドポイント
+        if: always()
+        run: node test/endpoints.mjs

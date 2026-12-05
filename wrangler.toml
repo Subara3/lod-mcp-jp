@@ -1,0 +1,25 @@
+# Cloudflare Workersの設定。nameはURLの先頭になる（lod-mcp-jp.subara3.workers.dev）。変えると別のURLになる
+name = "lod-mcp-jp"
+main = "worker/index.js"
+compatibility_date = "2026-11-01"
+compatibility_flags = ["nodejs_compat"]
+
+# ページは dist/ から配る（node scripts/build-site.mjs で作る）。/mcp・/chat・/usage など、dist/ にないパスはWorkerが処理する
+[assets]
+directory = "./dist"
+
+# 審査用の窓口（/chat）の上限。BUDGET_USDは合計の米ドル、DAILY_LIMITは1日の質問の数
+[vars]
+MODEL = "claude-opus-5-5"
+EFFORT = "medium"
+BUDGET_USD = "5"
+DAILY_LIMIT = "40"
+
+# 利用額を記録するKV。idは `npx wrangler kv namespace create USAGE` の出力を入れる
+[[kv_namespaces]]
+binding = "USAGE"
+id = "9d914a7101e740f4b1b6133358e8c2fb"
+
+# シークレットは設定ファイルに書かず、次のコマンドで登録する
+#   npx wrangler secret put ANTHROPIC_API_KEY
+#   npx wrangler secret put JUDGE_PASSWORD
