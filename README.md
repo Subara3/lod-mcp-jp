@@ -54,7 +54,7 @@ cd lod-mcp-jp
 npm install
 ```
 
-npmに公開したあとは、cloneせずに`npx -y lod-mcp-jp`で起動できます（Claude Codeなら`claude mcp add lod -- npx -y lod-mcp-jp`）。
+npmに公開しているので、cloneせずに`npx -y lod-mcp-jp`で起動できます（Claude Codeなら`claude mcp add lod -- npx -y lod-mcp-jp`）。MCPの公式レジストリにも`io.github.Subara3/lod-mcp-jp`として登録しています。
 
 Claude Codeに追加するときは、次のコマンドを実行します。
 
