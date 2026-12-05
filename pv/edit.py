@@ -23,6 +23,16 @@ ACCENT = (42, 138, 74)  # ページの「公開中」の緑
 
 _bgmtxt = os.path.join(ROOT, "bgm_path.txt")
 BGM = open(_bgmtxt, encoding="utf-8").read().strip() if os.path.exists(_bgmtxt) else ""
+# 効果音は pv/se_dir.txt に「ゆめかわSE素材集」の m4a のフォルダを1行で書くと付ける（BGMと同じく git には入れない）
+_setxt = os.path.join(ROOT, "se_dir.txt")
+SE_DIR = open(_setxt, encoding="utf-8").read().strip() if os.path.exists(_setxt) else ""
+SE = {  # 場面の出来事 → 効果音（ファイル名の頭）と音量
+    "click": ("006myuu", 0.55),   # ボタンを押す
+    "pop": ("024myuu", 0.55),     # スライドの項目が出る
+    "cutin": ("026myuu", 0.5),    # スライドや章の札が出る
+    "title": ("027myuu", 0.5),    # 題名が出る
+    "end": ("032myuu", 0.5),      # まとめ
+}
 TITLE = "lod-mcp-jp"
 SUB = "日本のLinked Open DataをAIから検索するMCPサーバー"
 URL = "https://lod-mcp-jp.subara3.workers.dev/mcp"
@@ -120,7 +130,8 @@ def end_png(path):
         "データ：教科書LOD、学習指導要領LOD、Web NDL Authorities、ジャパンサーチ、DBpedia Japanese、",
         "メディア芸術データベース、Wikidata、S×UKILAM教育メタデータLOD",
         "「AIに質問する」の場面は、2026年12月5日に記録した実際の回答を再生しています",
-        "ナレーション：VOICEVOX:No.7　／　作者 subara3　／　プログラムの作成に生成AI（Claude）を使用",
+        "ナレーション：VOICEVOX:No.7　／　BGM：Audiostock　／　効果音：びーみゅ（ゆめかわSE素材集）",
+        "作者 subara3　／　プログラムの作成に生成AI（Claude）を使用",
     ]
     for i, t in enumerate(credit):
         cw = d.textlength(t, font=fs)
@@ -298,7 +309,7 @@ def main():
     ff = ffmpeg()
     os.makedirs(TMP, exist_ok=True)
     caps = json.load(open(os.path.join(NARR, "captions.json"), encoding="utf-8"))
-    parts, durs, narr_at = [], [], []
+    parts, durs, narr_at, se_at = [], [], [], []
     venc = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", "-r", str(FPS)]
     aenc = ["-c:a", "aac", "-ar", "48000", "-ac", "2", "-b:a", "192k"]
     for i, seg in enumerate(PLAN):
@@ -350,10 +361,22 @@ def main():
             run(ff, ins + ["-filter_complex", ";".join(fc), "-map", "[vout]", "-map", "[aout]", "-t", "%.2f" % total] + venc + aenc + [out])
             durs.append(total)
             narr_at.append([(nd / 1000.0, nl)])
+            # 録画でクリックした所に、押す音を置く
+            ev = [(0.3, "title")] if i == 0 else []
+            cj = os.path.join(SRC, key + ".clicks.json")
+            clicks = json.load(open(cj)) if os.path.exists(cj) else []
+            ro = 0.0
+            for k, (ss, dd) in enumerate(ranges):
+                for tc in clicks:
+                    if ss <= tc < ss + dd and ro + tc - ss < total - XD:
+                        ev.append((ro + tc - ss, "click"))
+                ro += dd - 0.4
+            se_at.append(ev)
         elif seg[0] == "slide":
             total, narr = slide_seg(ff, i, seg[1], seg[2], caps, out, venc, aenc, XD + 0.3)
             durs.append(total)
             narr_at.append(narr)
+            se_at.append([(0.15, "cutin")] + [(a0 - 0.3, "pop") for a0, _ in narr[1:]])
         else:
             if seg[0] == "card":
                 title, num, dur = seg[1], seg[2], seg[3]
@@ -365,6 +388,7 @@ def main():
                      "-filter_complex", "[0:v]setsar=1[v]", "-map", "[v]", "-map", "1:a", "-t", "%.2f" % dur] + venc + aenc + [out])
             durs.append(dur)
             narr_at.append(None)
+            se_at.append([(0.2, "cutin")] if seg[0] == "card" else [(0.5, "end")])
         parts.append(out)
         print("part", i, "%.1fs" % durs[-1])
     # 切り替え効果でつなぐ（映像は xfade、音は acrossfade）
@@ -386,13 +410,30 @@ def main():
         vprev, aprev = "[vx%d]" % k, "[ax%d]" % k
         starts.append(off)
         acc = off + durs[k]
+    # 効果音を、それぞれの時刻に置いて重ねる
+    if SE_DIR and os.path.isdir(SE_DIR):
+        files = {k: glob.glob(os.path.join(SE_DIR, v[0] + "*"))[0] for k, v in SE.items()}
+        labels = []
+        for k, ev in enumerate(se_at):
+            for t, name in ev:
+                at = starts[k] + t
+                if at < 0 or at > acc - 0.3: continue
+                idx = len(ins) // 2
+                ins += ["-i", files[name]]
+                ms = int(at * 1000)
+                fc.append("[%d:a]aresample=48000,aformat=channel_layouts=stereo,volume=%.2f,adelay=%d|%d[se%d]" % (idx, SE[name][1], ms, ms, idx))
+                labels.append("[se%d]" % idx)
+        if labels:
+            fc.append("%s%samix=inputs=%d:normalize=0:duration=first[amain]" % (aprev, "".join(labels), len(labels) + 1))
+            aprev = "[amain]"
+        print("SE", len(labels))
     if BGM and os.path.exists(BGM):
         win = []
         for k, na in enumerate(narr_at):
             for a0, al in (na or []):
                 win.append("between(t,%.2f,%.2f)" % (starts[k] + a0 - 0.25, starts[k] + a0 + al + 0.35))
         duck = "1-0.6*min(1,%s)" % ("+".join(win) if win else "0")
-        bi = len(parts)
+        bi = len(ins) // 2
         ins += ["-stream_loop", "-1", "-i", BGM]
         fc.append("[%d:a]atrim=0:%.2f,asetpts=PTS-STARTPTS,aresample=48000,aformat=channel_layouts=stereo,volume=0.30,volume='%s':eval=frame,afade=t=in:st=0:d=1.5,afade=t=out:st=%.2f:d=3.5[bgd]" % (bi, acc, duck, max(0, acc - 3.5)))
         fc.append("%s[bgd]amix=inputs=2:normalize=0:duration=first,loudnorm=I=-16:TP=-1.5:LRA=11[af]" % aprev)

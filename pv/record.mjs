@@ -6,7 +6,7 @@
 // 「AIに質問する」の場面は、pv/chat_events.json（capture_chat.mjs で記録した本物の回答）を、記録した間合いで再生する。
 // パスワードやAPIキーは入力しない（送信先の通信をこの再生に差し替えるので、どこにも送られない）
 import { chromium } from 'playwright-core';
-import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, unlinkSync, rmdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const URL0 = 'https://lod-mcp-jp.subara3.workers.dev/';
@@ -24,7 +24,9 @@ addEventListener('DOMContentLoaded', () => {
   Object.assign(c.style, { position: 'fixed', left: '-40px', top: '-40px', zIndex: 2147483647, pointerEvents: 'none', filter: 'drop-shadow(0 1px 2px rgba(0,0,0,.35))' });
   document.body.append(c);
   addEventListener('mousemove', e => { c.style.left = e.clientX - 2 + 'px'; c.style.top = e.clientY - 2 + 'px'; }, true);
+  window.__clicks = [];
   addEventListener('mousedown', e => {
+    window.__clicks.push(Date.now() / 1000);
     const r = document.createElement('div');
     Object.assign(r.style, { position: 'fixed', left: e.clientX - 18 + 'px', top: e.clientY - 18 + 'px', width: '36px', height: '36px', borderRadius: '50%', border: '3px solid rgba(42,138,74,.8)', zIndex: 2147483646, pointerEvents: 'none', transition: 'transform .45s ease-out, opacity .45s ease-out' });
     document.body.append(r); requestAnimationFrame(() => { r.style.transform = 'scale(1.8)'; r.style.opacity = '0'; }); setTimeout(() => r.remove(), 500);
@@ -184,6 +186,7 @@ async function record(name, browser) {
   await SCENES[name](page);
   await sleep(300);
   const tEnd = Date.now() / 1000;
+  const clicks = await page.evaluate(() => window.__clicks || []);
   await cdp.send('Page.stopScreencast'); await ctx.close();
   const dir = fileURLToPath(new URL(name + '/', TMP)); mkdirSync(dir, { recursive: true });
   let list = '';
@@ -199,7 +202,12 @@ duration ${Math.max(0.001, next - f.t).toFixed(4)}
   writeFileSync(dir + 'list.txt', list);
   const out = fileURLToPath(new URL(name + '.mp4', CLIPS));
   execFileSync(FFMPEG, ['-y', '-loglevel', 'error', '-f', 'concat', '-safe', '0', '-i', dir + 'list.txt', '-vf', `fps=30,scale=${OW}:${OH}:force_original_aspect_ratio=decrease,pad=${OW}:${OH}:(ow-iw)/2:(oh-ih)/2:color=white,format=yuv420p`, '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '16', out]);
-  rmSync(dir, { recursive: true, force: true });
+  // フォルダごとの削除（rmSync の recursive）は、この環境では処理ごと止まるので、1つずつ消す
+  for (const f of readdirSync(dir)) unlinkSync(dir + f);
+  rmdirSync(dir);
+  // クリックした時刻（動画の頭からの秒）。edit.py が効果音を置く
+  writeFileSync(fileURLToPath(new URL(name + '.clicks.json', CLIPS)), JSON.stringify(clicks.map(c => +(c - frames[0].t).toFixed(3))));
+  console.log('clock check', (Date.now() / 1000 - tEnd).toFixed(2), (frames.at(-1).t - tEnd).toFixed(2));
   console.log('recorded', name, frames.length, 'frames', (frames.at(-1).t - frames[0].t).toFixed(1) + 's');
 }
 

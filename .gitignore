@@ -13,3 +13,6 @@ pv/narr/*.wav
 pv/_edit/
 pv/*.mp4
 pv/thumb*.png
+pv/bgm_path.txt
+pv/se_dir.txt
+.yomiyasu/
