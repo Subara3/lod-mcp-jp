@@ -1,6 +1,6 @@
 {
   "name": "lod-mcp-jp",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "mcpName": "io.github.Subara3/lod-mcp-jp",
   "type": "module",
   "description": "日本のLinked Open DataのSPARQLエンドポイントをLLMから検索するためのMCPサーバー",

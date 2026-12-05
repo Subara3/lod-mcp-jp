@@ -159,7 +159,7 @@ mcp-publisher login github
 mcp-publisher publish
 ```
 
-MCPレジストリには、公開しているURL（remotes）だけで登録済みです（0.1.0）。npmに公開したら、`server.json`に`packages`を足し、版を上げて登録し直します。
+MCPレジストリには、公開しているURL（remotes）とnpmのパッケージ（packages）の両方を登録しています。
 
 `mcp-publisher`は、MCPレジストリ（https://github.com/modelcontextprotocol/registry ）の公開用のコマンドです。
 
