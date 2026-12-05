@@ -40,6 +40,9 @@ https://github.com/Subara3/lod-mcp-jp
 ▼対応データ
 教科書LOD、学習指導要領LOD、Web NDL Authorities、ジャパンサーチ、DBpedia Japanese、メディア芸術データベース、Wikidata、S×UKILAM教育メタデータLOD
 
+▼データを公開している皆さまへ
+この作品は、上の8つのデータを作り、SPARQLエンドポイントで公開し続けている皆さまのおかげで成り立っています。心から感謝します。
+
 「AIに質問する」の場面は、2026年12月5日に記録した実際の回答（Claude Opus 5.5）を再生しています。
 ナレーション：VOICEVOX:No.7
 BGM：Audiostock　効果音：びーみゅ（ゆめかわSE素材集）
