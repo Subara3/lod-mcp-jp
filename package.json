@@ -1,12 +1,37 @@
 {
   "name": "lod-mcp-jp",
   "version": "0.1.0",
-  "private": true,
+  "mcpName": "io.github.Subara3/lod-mcp-jp",
   "type": "module",
   "description": "日本のLinked Open DataのSPARQLエンドポイントをLLMから検索するためのMCPサーバー",
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "linked-open-data",
+    "lod",
+    "sparql",
+    "japan",
+    "wikidata",
+    "japan-search",
+    "ndl"
+  ],
+  "homepage": "https://lod-mcp-jp.subara3.workers.dev/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Subara3/lod-mcp-jp.git"
+  },
   "bin": {
     "lod-mcp-jp": "src/server.js"
   },
+  "files": [
+    "src/core.js",
+    "src/datasets.js",
+    "src/tools.js",
+    "src/mcp.js",
+    "src/server.js",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "start": "node src/server.js",
     "test": "node test/smoke.mjs",
@@ -17,11 +42,11 @@
   },
   "license": "MIT-0",
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.0",
+    "@anthropic-ai/sdk": "^1.17.0"
   }
 }

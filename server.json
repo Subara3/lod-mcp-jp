@@ -1,0 +1,28 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Subara3/lod-mcp-jp",
+  "title": "lod-mcp-jp",
+  "description": "Search Japanese Linked Open Data: textbooks, curriculum, NDL, Japan Search, Media Arts DB, Wikidata",
+  "version": "0.1.0",
+  "websiteUrl": "https://lod-mcp-jp.subara3.workers.dev/",
+  "repository": {
+    "url": "https://github.com/Subara3/lod-mcp-jp",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "lod-mcp-jp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://lod-mcp-jp.subara3.workers.dev/mcp"
+    }
+  ]
+}

@@ -12,7 +12,7 @@ directory = "./dist"
 [vars]
 MODEL = "claude-opus-5-5"
 EFFORT = "medium"
-BUDGET_USD = "5"
+BUDGET_USD = "20"
 DAILY_LIMIT = "40"
 
 # 利用額を記録するKV。idは `npx wrangler kv namespace create USAGE` の出力を入れる
@@ -23,3 +23,18 @@ id = "9d914a7101e740f4b1b6133358e8c2fb"
 # シークレットは設定ファイルに書かず、次のコマンドで登録する
 #   npx wrangler secret put ANTHROPIC_API_KEY
 #   npx wrangler secret put JUDGE_PASSWORD
+
+# MCPのツールが実行された回数を数えるDurable Object（SQLiteを使う）
+[[durable_objects.bindings]]
+name = "STATS"
+class_name = "Stats"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Stats"]
+
+# /mcp の回数制限。同じIPアドレスから1分間に300回まで（ClaudeやChatGPTのサーバーは多くの利用者で同じIPアドレスを使う）
+[[ratelimits]]
+name = "MCP_LIMIT"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }

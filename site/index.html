@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>lod-mcp-jp</title>
-<meta name="description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている7つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
+<meta name="description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている8つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta property="og:type" content="website">
 <meta property="og:title" content="lod-mcp-jp">
-<meta property="og:description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている7つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
+<meta property="og:description" content="教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている8つのLinked Open Dataを、ClaudeなどのAIから検索できるようにするMCPサーバーです。">
 <meta property="og:url" content="https://lod-mcp-jp.subara3.workers.dev/">
 <meta property="og:image" content="https://lod-mcp-jp.subara3.workers.dev/og.png">
 <meta property="og:image:width" content="1200">
@@ -68,6 +68,15 @@ thead th{font-weight:500;color:#444;background:none;border-bottom:1px solid #111
 .mono,code{font:13px "IBM Plex Mono",ui-monospace,Consolas,monospace}
 code{background:#f2f2f2;padding:1px 4px;border-radius:3px}
 .small{font-size:12px;color:#666}
+.judge{margin:28px 0 0;padding:14px 20px;border:1px solid #cfcfcf;border-left:4px solid #222;border-radius:4px;background:#fff;max-width:820px}
+.judge h2{font-size:16px;margin:0 0 6px;padding:0;border:0}
+.judge ol{margin:0;padding-left:22px;font-size:15px}
+.judge li{margin:3px 0}
+.st{white-space:nowrap;font-size:13px}
+.st::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:#bbb;vertical-align:1px}
+.st.ok::before{background:#2a8a4a}
+.st.ng::before{background:#c33}
+.st.ng{color:#a22}
 .ex{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 #qex button{text-align:left}
 button{font:inherit;font-size:14px;padding:6px 12px;border:1px solid #c4c4c4;border-radius:4px;background:#fff;color:#222;cursor:pointer;transition:background-color .2s ease-out,border-color .2s ease-out,color .2s ease-out}
@@ -106,7 +115,9 @@ textarea{min-height:150px;resize:vertical}
 .ctl{display:flex;align-items:center;gap:16px;margin-top:16px}
 .who{margin:0 0 6px;font-size:13px;color:#666}
 .who code{font-size:12px}
-.bubble.bq{font-size:19px;min-height:3.4em;margin:0}
+.bubble.bq{font-size:19px;margin:0;display:grid}
+.bubble.bq>span{grid-area:1/1}
+.bubble.bq .full{visibility:hidden}
 .bubble.ba{background:#fff;border:1px solid #ddd;font-size:15px;margin:0}
 .src{display:block;margin-top:8px;padding-top:6px;border-top:1px solid #eee;font-size:12px;color:#555;word-break:break-all}
 .btns{display:flex;gap:6px}
@@ -189,7 +200,7 @@ ol.steps li{margin:4px 0}
 ul.qs{list-style:none;padding:0;margin:8px 0}
 ul.qs li{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee;max-width:820px}
 
-/* Claudeに質問する */
+/* AIに質問する */
 h2,section[id]{scroll-margin-top:72px}
 .auth{border:0;padding:0;margin:12px 0 4px;display:flex;flex-wrap:wrap;gap:6px 24px}
 .auth legend{font-size:13px;color:#444;padding:0;margin-bottom:2px}
@@ -203,6 +214,8 @@ h2,section[id]{scroll-margin-top:72px}
 #talk{margin-top:14px}
 .q{margin:18px 0 6px;padding:8px 12px;background:#ececec;border-radius:4px;white-space:pre-wrap}
 .a{white-space:pre-wrap;margin:8px 0;word-break:break-word}
+.cmp td:first-child{width:24%;color:#444}
+.cmp td b{font-weight:600;color:#a22}
 details.tc{margin:4px 0;border:1px solid #e2e2e2;border-radius:4px;background:#fff}
 details.tc summary{cursor:pointer;padding:6px 10px;font-size:14px;color:#333}
 details.tc summary span{font:12px "IBM Plex Mono",ui-monospace,Consolas,monospace;color:#888;margin-left:8px}
@@ -229,16 +242,26 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 <h1>lod-mcp-jp</h1>
 <p class="lead">教科書、学習指導要領、国立国会図書館、ジャパンサーチなど、日本で公開されている<span id="n1"></span>つのデータを、ClaudeなどのAIから検索できるようにするMCPサーバーです。</p>
 <ul class="srcs" id="srcs" aria-label="対応データ"></ul>
+<p class="meta remote" id="calls" hidden></p>
 </header>
+
+<aside class="judge remote" hidden aria-labelledby="judge-h">
+<h2 id="judge-h">審査員の方へ</h2>
+<ol>
+<li><a href="#chat">AIに質問する</a>で「審査用（Claude）」を選び、お知らせしたパスワードを入力して、質問の例を1つ選んでください。AIが使ったツールと、その結果も順に表示されます。</li>
+<li><a href="#eval">MCPのあり・なしで比べる</a>で、このサーバーを使うと回答がどう変わるかを確認できます。</li>
+<li>ご自分のClaudeやChatGPTに追加するときは、<a href="#use">ClaudeやChatGPTで使う</a>の手順をご覧ください。パスワードは不要です。</li>
+</ol>
+</aside>
 
 <section class="demo" id="demo" aria-roledescription="カルーセル" aria-label="検索の流れ">
 <div class="slides">
   <div class="slide on" role="group" aria-roledescription="スライド" aria-label="1／5">
     <div><p class="no">1／5</p><h2>AIに質問する</h2><p class="cap">このサーバーを追加したClaudeなどのAIに、ふだんの言葉で質問します。</p></div>
-    <div class="vis"><p class="who">Claudeへの質問</p><p class="bubble bq"><span id="typed"></span><i class="caret"></i></p></div>
+    <div class="vis"><p class="who">Claudeへの質問</p><p class="bubble bq"><span class="full" aria-hidden="true"><span id="full"></span><i class="caret"></i></span><span class="now"><span id="typed"></span><i class="caret"></i></span></p></div>
   </div>
   <div class="slide" role="group" aria-roledescription="スライド" aria-label="2／5">
-    <div><p class="no">2／5</p><h2>AIが7つのデータをまとめて検索する</h2><p class="cap">日本で公開されているLinked Open Dataを、AIが直接検索します。「夏目漱石」は6つのデータで見つかります。</p></div>
+    <div><p class="no">2／5</p><h2>AIが質問を読み解き、使うデータを選ぶ</h2><p class="cap">「教科書に載っている作品」は教科書LOD、「何年に発表された」はWikidataで調べる、とAIが判断します。8つのデータから、質問に答えるのに必要なものを選んで検索します。</p></div>
     <div class="vis"><svg id="m2" aria-hidden="true"></svg></div>
   </div>
   <div class="slide" role="group" aria-roledescription="スライド" aria-label="3／5">
@@ -262,7 +285,7 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
   </div>
   <div class="slide" role="group" aria-roledescription="スライド" aria-label="5／5">
     <div><p class="no">5／5</p><h2>出典つきで回答する</h2><p class="cap">回答には、根拠にしたデータの名前とURIが付きます。</p>
-      <div class="cta"><a class="go remote" href="#chat" hidden>Claudeに質問する</a><a href="#try">キーワードで検索する</a></div></div>
+      <div class="cta"><a class="go remote" href="#chat" hidden>AIに質問する</a><a href="#try">キーワードで検索する</a></div></div>
     <div class="vis"><p class="who">実行したツール：<code>search</code> → <code>sparql</code>（教科書LOD）→ <code>sparql</code>（Wikidata）</p><p class="who">Claudeの回答</p>
       <div class="bubble ba">中学校では『坊っちゃん』（1906年発表）が2年と3年の教科書に載っています。高校では『夢十夜』（1908年）が「言語文化」、『こころ』（1914年）が「文学国語」の教科書に載っています（2020〜2024年検定の教科書）。<span class="src">出典：教科書LOD　w3id.org/jp-textbook/AA100000015038 ほか<br>Wikidata　Q1190533（坊つちやん）、Q7699276（夢十夜）、Q2623003（こころ）</span></div></div>
   </div>
@@ -278,7 +301,8 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 </section>
 
 <nav>
-  <a href="#chat" class="remote" hidden>Claudeに質問する</a>
+  <a href="#chat" class="remote" hidden>AIに質問する</a>
+  <a href="#eval">MCPのあり・なし</a>
   <a href="#try">検索してみる</a>
   <a href="#use" class="remote" hidden>ClaudeやChatGPTで使う</a>
   <a href="#data">対応データ</a>
@@ -286,21 +310,27 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 </nav>
 
 <section id="chat" class="remote" hidden>
-<h2>Claudeに質問する</h2>
-<p>質問を入力すると、Claudeがこのサーバーのツールを使ってデータを検索し、回答します。使ったツールとその結果も順に表示されます。</p>
+<h2>AIに質問する</h2>
+<p>質問を入力すると、ClaudeかChatGPTがこのサーバーのツールを使ってデータを検索し、回答します。使ったツールとその結果も順に表示されます。</p>
 <fieldset class="auth">
-  <legend>利用方法</legend>
-  <label><input type="radio" name="auth" value="key" checked> 自分のAPIキーを使う</label>
-  <label><input type="radio" name="auth" value="pw"> 審査用パスワードを使う</label>
+  <legend>質問するAI</legend>
+  <label><input type="radio" name="auth" value="pw" checked> 審査用（Claude）</label>
+  <label><input type="radio" name="auth" value="key"> Claude（自分のAPIキー）</label>
+  <label><input type="radio" name="auth" value="gpt"> ChatGPT（自分のAPIキー）</label>
 </fieldset>
-<div id="by-key" class="cred">
+<div id="by-pw" class="cred">
+  <div><label for="pw">審査用パスワード</label><input id="pw" type="password" autocomplete="off"></div>
+  <p class="hint">※審査員用</p>
+</div>
+<div id="by-key" class="cred" hidden>
   <div><label for="key">AnthropicのAPIキー</label><input id="key" type="password" autocomplete="off" placeholder="sk-ant-..."></div>
   <div><label for="model">モデル</label><select id="model"><option value="claude-opus-5-5">Claude Opus 5.5</option><option value="claude-sonnet-5-5">Claude Sonnet 5.5</option><option value="claude-haiku-5-5">Claude Haiku 5.5</option></select></div>
   <p class="hint">キーはブラウザからAnthropicのAPIに直接送信されます。<a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">APIキーを取得する</a></p>
 </div>
-<div id="by-pw" class="cred" hidden>
-  <div><label for="pw">審査用パスワード</label><input id="pw" type="password" autocomplete="off"></div>
-  <p class="hint">※審査員用</p>
+<div id="by-gpt" class="cred" hidden>
+  <div><label for="okey">OpenAIのAPIキー</label><input id="okey" type="password" autocomplete="off" placeholder="sk-..."></div>
+  <div><label for="omodel">モデル</label><select id="omodel"><option value="gpt-6.2-sol">GPT-6.2 Sol</option><option value="gpt-6.2-astra">GPT-6.2 Astra</option><option value="gpt-6-luna">GPT-6 Luna</option></select></div>
+  <p class="hint">キーはブラウザからOpenAIのAPIに直接送信されます。<a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">APIキーを取得する</a></p>
 </div>
 <div class="ex" id="qex"></div>
 <form class="ask" id="ask">
@@ -309,6 +339,19 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 </form>
 <div id="talk"></div>
 <p class="meta" id="left" hidden></p>
+</section>
+
+<section>
+<h2 id="eval">MCPのあり・なしで比べる</h2>
+<p>上の質問の例5つを、同じClaude（Opus 5.5）に、このサーバーのツールを使う場合と使わない場合で答えさせました（2026年12月5日）。回答の内容は、各データを検索して照らし合わせました。</p>
+<table class="cmp"><thead><tr><th>質問</th><th>MCPなし</th><th>MCPあり</th></tr></thead><tbody>
+<tr><td>夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているもの</td><td>中学校では漱石の作品は冒頭が取り上げられる程度と回答。<b>データと異なる</b>：『坊っちゃん』は中学2・3年の教科書3種に載っている</td><td>5作品を学年と教科書名つきで回答。発表年はWikidataから。出典URI 23件</td></tr>
+<tr><td>小学4年の「ごんぎつね」で身につける力（学習指導要領）</td><td>学習指導要領の項目を、記憶にもとづく引用だと断って回答。教科書ごとの違いは答えられない</td><td>7つの教科書の単元が結び付いている項目を集計し、共通する3項目と教科書ごとの違いを回答。出典URI 20件</td></tr>
+<tr><td>手塚治虫が原作のテレビアニメを放送開始順に10作品</td><td>MCPありと重なる8作品の放送開始日は、データと一致。出典はWikipediaなどを挙げたが、確認はしていないと注記</td><td>メディア芸術データベースから10作品を回答。「原作」と「原案」の区別もデータに従った。出典URI 11件</td></tr>
+<tr><td>ジャパンサーチにある葛飾北斎の版画を、制作年の古い順に</td><td>ジャパンサーチを検索できないと断り、一般に知られる制作年を紹介</td><td>発行年が登録されている1,477件などを、年ごとにまとめて回答。所蔵館によって年が違うことも指摘。出典URI 13件</td></tr>
+<tr><td>件名「人形劇」の上位語と下位語、関連する資料</td><td>上位語「演劇」は正しい。下位語は予想にとどまり、「文楽」など典拠にない語を挙げ、「ペープサート」は挙がらない</td><td>上位語・下位語・関連語がWeb NDL Authoritiesと一致。関連資料をジャパンサーチから回答。出典URI 23件</td></tr>
+</tbody></table>
+<p class="meta">MCPなしでも、よく知られた事実（アニメの放送開始日など）は正しく答えられます。違いが大きいのは、教科書の収録状況や典拠の関係のように、データを見なければ分からないことです。MCPありでは、回答の根拠をURIでたどって確かめられます。1問あたりの利用額は、MCPなしが約0.04ドル、MCPありが約0.15ドルでした。回答の全文と比較に使ったスクリプトは<a href="https://github.com/Subara3/lod-mcp-jp/tree/main/eval" target="_blank" rel="noopener">eval/</a>にあります。</p>
 </section>
 
 <section>
@@ -369,12 +412,13 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 
 <section>
 <h2 id="data">対応データ</h2>
-<table id="ds"><thead><tr><th>データ</th><th>内容</th><th>利用条件と出典の書き方</th></tr></thead><tbody></tbody></table>
+<table id="ds"><thead><tr><th>データ</th><th>内容</th><th>利用条件と出典の書き方</th><th class="remote" hidden>状態</th></tr></thead><tbody></tbody></table>
+<p class="meta remote" id="stat-at" hidden></p>
 </section>
 
 <section>
 <h2 id="dev">MCPのツールを試す</h2>
-<p>AIが使うのと同じ<span id="n3"></span>つのツールを、引数を指定して実行できます。AIが受け取る結果がそのまま表示されます。例を選ぶと、引数が入力された状態で実行します。</p>
+<p>AIが使うのと同じ<span id="n3"></span>つのツールを、Web上で実行して試してみましょう。この画面では、AIが受け取る結果がそのまま表示されます。以下の例を選ぶと、引数が入力された状態で実行します。</p>
 <div class="ex" id="ex"></div>
 <div class="panel">
   <form id="f">
@@ -409,11 +453,11 @@ for (const d of DATASETS) $('srcs').append(el('li', { textContent: d.name.replac
 $('n1').textContent = $('n2').textContent = DATASETS.length; $('n3').textContent = TOOLS.length;
 
 // ---- 対応データ
-for (const d of DATASETS) $('ds').tBodies[0].append(el('tr', {}, el('td', {}, ext(d.home, d.name), el('div', { className: 'small', textContent: d.by }), el('div', { className: 'small mono', textContent: d.id })), el('td', { textContent: d.about }), el('td', { textContent: d.license })));
+for (const d of DATASETS) $('ds').tBodies[0].append(el('tr', {}, el('td', {}, ext(d.home, d.name), el('div', { className: 'small', textContent: d.by }), el('div', { className: 'small mono', textContent: d.id })), el('td', { textContent: d.about }), el('td', { textContent: d.license }), el('td', { className: 'remote', hidden: true }, el('span', { className: 'st', id: 'st-' + d.id, textContent: '確認中' }))));
 
 // ---- 検索の図。キーワードを中央に、データを周りに置き、検索とリンクの様子を線で描く
-const SHORT = { textbook: '教科書', 'jp-cos': '学習指導要領', ndla: '国立国会図書館', jps: 'ジャパンサーチ', 'dbpedia-ja': 'DBpedia', madb: 'メディア芸術', wikidata: 'Wikidata' };
-const ORDER = ['ndla', 'jps', 'wikidata', 'dbpedia-ja', 'madb', 'jp-cos', 'textbook'].filter(id => DATASETS.some(d => d.id === id)).concat(DATASETS.map(d => d.id).filter(id => !SHORT[id]));
+const SHORT = { textbook: '教科書', 'jp-cos': '学習指導要領', ndla: '国立国会図書館', jps: 'ジャパンサーチ', 'dbpedia-ja': 'DBpedia', madb: 'メディア芸術', wikidata: 'Wikidata', sukilam: 'スキラム教材' };
+const ORDER = ['ndla', 'jps', 'wikidata', 'dbpedia-ja', 'madb', 'jp-cos', 'sukilam', 'textbook'].filter(id => DATASETS.some(d => d.id === id)).concat(DATASETS.map(d => d.id).filter(id => !SHORT[id]));
 const sv = (tag, attrs, parent) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v); parent.append(e); return e; };
 function makeMap(svg) {
   const W = 440, H = 250, cx = W / 2, cy = 128, rx = 150, ry = 88;
@@ -634,6 +678,16 @@ const REMOTE = (PARAMS.get('api') || REMOTE_DEFAULT).replace(/\/$/, '');
 if (REMOTE) {
   for (const e of document.querySelectorAll('.remote')) e.hidden = false;
   $('murl').textContent = REMOTE + '/mcp';
+  // 各データのエンドポイントが応答するか（Workerが10分ごとに確かめる）
+  fetch(REMOTE + '/status').then(r => r.json()).then(s => {
+    for (const [id, v] of Object.entries(s.items || {})) { const e = $('st-' + id); if (e) { e.className = 'st ' + (v.ok ? 'ok' : 'ng'); e.textContent = v.ok ? `応答あり（${(v.ms / 1000).toFixed(1)}秒）` : '応答なし'; e.title = v.error || ''; } }
+    $('stat-at').textContent = `状態は、公開しているサーバーから10分ごとに確かめています（最終確認：${new Date(s.at).toLocaleString('ja-JP', { dateStyle: 'medium', timeStyle: 'short' })}）。応答しないデータは、AIの回答でもそのことを示します。`;
+  }).catch(() => { for (const d of DATASETS) { const e = $('st-' + d.id); if (e) e.textContent = '確認できません'; } });
+  // 公開しているMCPサーバーで、ツールが実行された回数
+  fetch(REMOTE + '/stats').then(r => r.json()).then(s => {
+    if (!s.total) return;
+    $('calls').textContent = `公開しているMCPサーバーで、これまでにAIがツールを実行した回数：${s.total.toLocaleString('ja-JP')}回（${s.since.replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1年$2月$3日')}から）`;
+  }).catch(() => {});
   $('mcmd').textContent = `claude mcp add --transport http lod ${REMOTE}/mcp`;
   const QEX = [
     '夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているのはどれ？それぞれ何年に発表された作品？',
@@ -641,6 +695,7 @@ if (REMOTE) {
     '手塚治虫が原作のテレビアニメを、放送が始まった順に10作品並べて',
     'ジャパンサーチにある葛飾北斎の版画のうち、制作年が分かるものを古い順に教えて',
     '国立国会図書館の件名「人形劇」の上位語と下位語を調べて、関連する資料をジャパンサーチで探して',
+    '葛飾北斎の作品を使った授業の教材を探して。どんな発問をしていて、学習指導要領のどの項目に対応している？',
   ];
   for (const t of QEX) {
     const b = el('button', { type: 'button', textContent: t }); b.onclick = () => { $('q').value = t; $('q').focus(); }; $('qex').append(b);
@@ -659,16 +714,18 @@ if (REMOTE) {
   const linkify = (node, text) => { for (const part of text.split(/(https?:\/\/[^\s<>）」、。]+)/)) node.append(/^https?:\/\//.test(part) ? ext(part, part) : part); };
   const talk = [];
   const mode = () => document.querySelector('input[name=auth]:checked').value;
-  for (const r of document.querySelectorAll('input[name=auth]')) r.onchange = () => { $('by-key').hidden = mode() !== 'key'; $('by-pw').hidden = $('left').hidden = mode() !== 'pw'; };
+  const sync = () => { $('by-key').hidden = mode() !== 'key'; $('by-gpt').hidden = mode() !== 'gpt'; $('by-pw').hidden = $('left').hidden = mode() !== 'pw'; };
+  for (const r of document.querySelectorAll('input[name=auth]')) r.onchange = sync;
+  sync();
   const showLeft = u => { $('left').textContent = `審査用の利用枠：${u.used_usd}／${u.budget_usd}ドル、本日${u.used_today}／${u.daily_limit}回`; };
   $('ask').onsubmit = async e => {
     e.preventDefault();
     const q = $('q').value.trim(); if (!q) return;
-    const byKey = mode() === 'key', secret = $(byKey ? 'key' : 'pw');
+    const how = mode(), secret = $({ key: 'key', gpt: 'okey', pw: 'pw' }[how]), who = how === 'gpt' ? 'ChatGPT' : 'Claude';
     if (!secret.value.trim()) { secret.focus(); return; }
     $('send').disabled = true; $('q').value = '';
     $('talk').append(el('div', { className: 'q', textContent: q }));
-    const box = el('div', {}), wait = el('p', { className: 'meta', textContent: 'Claudeが検索しています' }); $('talk').append(box, wait);
+    const box = el('div', {}), wait = el('p', { className: 'meta', textContent: who + 'が検索しています' }); $('talk').append(box, wait);
     let text = '', last = null, cur = null;
     const flush = () => { if (cur) { cur.replaceChildren(); linkify(cur, cur.dataset.t); } };
     const fail = m => box.append(el('p', { className: 'err', textContent: m }));
@@ -682,7 +739,12 @@ if (REMOTE) {
     };
     const messages = [...talk, { role: 'user', content: q }].slice(-7);
     try {
-      if (byKey) {
+      if (how === 'gpt') {
+        // ChatGPT：ブラウザからOpenAIのResponses APIを直接呼び出し、このサーバーをリモートMCPとして渡す（src/openai-chat.js）
+        const { runOpenAI } = await import('../src/openai-chat.js');
+        const r = await runOpenAI({ apiKey: secret.value.trim(), model: $('omodel').value, mcpUrl: REMOTE + '/mcp', messages, send: async ev => handle(ev) });
+        handle({ type: 'done', model: r.model, tokens: r.tokens, usd: Math.round(r.usd * 10000) / 10000 });
+      } else if (how === 'key') {
         // 自分のAPIキー：ブラウザからClaude APIを直接呼び出す。処理はWorkerと同じもの（src/chat.js）
         const [{ default: Anthropic }, { runChat }] = await Promise.all([import('./vendor/anthropic.js'), import('../src/chat.js')]);
         const client = new Anthropic({ apiKey: secret.value.trim(), dangerouslyAllowBrowser: true });
@@ -710,13 +772,13 @@ if (REMOTE) {
   const slides = [...document.querySelectorAll('.slide')], calm = calmMotion, WORD = '夏目漱石', QUESTION = '夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているのはどれ？それぞれ何年に発表された作品？';
   const m2 = makeMap($('m2')), m4 = makeMap($('m4')); let later = [];
   const at = (ms, f) => later.push(setTimeout(f, calm ? 0 : ms));
-  // 2枚目：7つのデータを検索し、学習指導要領LOD以外で見つかる
-  function search2() { m2.reset(WORD); ['textbook', 'wikidata', 'ndla', 'jps', 'dbpedia-ja', 'madb', 'jp-cos'].forEach((id, i) => at(700 + i * 260, () => m2.state(id, id === 'jp-cos' ? 'none' : 'hit', id === 'jp-cos' ? 'なし' : ''))); }
+  // 2枚目：質問を読み解き、教科書LODとWikidataを選ぶ。ほかのデータは使わない
+  function search2() { m2.reset('質問を読み解く'); at(900, () => m2.state('textbook', 'hit', '教科書')); at(1500, () => m2.state('wikidata', 'hit', '発表年')); at(2100, () => ['ndla', 'jps', 'dbpedia-ja', 'madb', 'jp-cos', 'sukilam'].forEach(id => m2.state(id, 'none', ''))); }
   // 4枚目：教科書LODの作品名を、Wikidataの作品と突き合わせる
   function links4() { m4.focus('textbook', WORD); at(300, () => m4.link('textbook', 'wikidata', 0, '発表年')); }
   let cur = 0, playing = !calm, typing = 0;
   const dots = slides.map((_, i) => { const b = el('button', { type: 'button' }); b.setAttribute('aria-label', `${i + 1}枚目を表示`); b.onclick = () => { stop(); show(i); }; $('dots').append(b); return b; });
-  function type() { clearInterval(typing); if (calm) { $('typed').textContent = QUESTION; return; } let n = 0; $('typed').textContent = ''; typing = setInterval(() => { $('typed').textContent = QUESTION.slice(0, ++n); if (n >= QUESTION.length) clearInterval(typing); }, 70); }
+  function type() { clearInterval(typing); $('full').textContent = QUESTION; if (calm) { $('typed').textContent = QUESTION; return; } let n = 0; $('typed').textContent = ''; typing = setInterval(() => { $('typed').textContent = QUESTION.slice(0, ++n); if (n >= QUESTION.length) clearInterval(typing); }, 70); }
   function show(i) {
     cur = (i + slides.length) % slides.length;
     slides.forEach((s, k) => { s.classList.toggle('on', k === cur); s.setAttribute('aria-hidden', k !== cur); });

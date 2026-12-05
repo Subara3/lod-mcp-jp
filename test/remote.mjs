@@ -7,7 +7,8 @@ const base = process.argv[2] || 'http://127.0.0.1:8799';
 let ng = 0;
 const check = (name, ok, note = '') => { if (!ok) ng++; console.log(`${ok ? 'OK ' : 'NG '} ${name} ${String(note).slice(0, 200)}`); };
 const client = new Client({ name: 'test', version: '0' });
-await client.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp')));
+// X-Lod-Test を付けた呼び出しは、ツールの実行回数に数えない
+await client.connect(new StreamableHTTPClientTransport(new URL(base + '/mcp'), { requestInit: { headers: { 'X-Lod-Test': '1' } } }));
 check('initialize', !!client.getServerVersion(), JSON.stringify(client.getServerVersion()));
 const { tools } = await client.listTools();
 check('tools/list', tools.length === 7, tools.map(t => t.name).join(' '));

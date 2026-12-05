@@ -1,4 +1,4 @@
-// 7つのSPARQLエンドポイントが動いているかを、各データの最初のクエリ例で確かめる（毎日の動作確認用）
+// 8つのSPARQLエンドポイントが動いているかを、各データの最初のクエリ例で確かめる（毎日の動作確認用）
 //   node test/endpoints.mjs
 import { DATASETS } from '../src/datasets.js';
 import { call } from '../src/tools.js';

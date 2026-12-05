@@ -135,6 +135,27 @@ export const DATASETS = [
       { title: '項目の国立国会図書館典拠ID・VIAF・読み仮名', query: 'SELECT ?ndl ?viaf ?yomi WHERE { OPTIONAL { wd:Q5586 wdt:P349 ?ndl } OPTIONAL { wd:Q5586 wdt:P214 ?viaf } OPTIONAL { wd:Q5586 wdt:P1814 ?yomi } } LIMIT 5' },
     ],
   },
+  {
+    id: 'sukilam', name: 'S×UKILAM教育メタデータLOD', by: '大井将生・中村覚（東京大学）。LODチャレンジ2023 データ作成部門 優秀賞', home: 'https://sukilam-educational-metadata.github.io/',
+    endpoint: 'https://dydra.com/ut-digital-archives/oi/sparql', space: ['https://w3id.org/sukilam-educational-metadata/'],
+    about: 'デジタルアーカイブの資料を使った授業の教材114件のメタデータ。教科、学年、学習指導要領コード、時代、地名、キーワード、発問、学習指導案と、使った元資料（ジャパンサーチ・ADEACなど602件）。学習指導要領LODとジャパンサーチにリンクしている',
+    license: 'データ全体の利用条件は明記されていない。教材ごとの条件はschema:licenseにある（CC BY-NC 4.0など）。出典は「S×UKILAM（スキラム）教育メタデータLOD（大井将生・中村覚）」と書く。元資料の画像などは資料ごとの条件による',
+    prefixes: { sem: 'https://w3id.org/sukilam-educational-metadata/term/property#', sk: 'https://w3id.org/sukilam-educational-metadata/', type: 'https://jpsearch.go.jp/term/type/', chname: 'https://jpsearch.go.jp/entity/chname/', cs: 'https://w3id.org/jp-cos/', schema: SCHEMA, rdfs: RDFS, owl: 'http://www.w3.org/2002/07/owl#', dct: 'http://purl.org/dc/terms/' },
+    search: { kind: 'contains', label: RDFS+'label' },
+    notes: [
+      '教材の内容は教育メタデータ（クラス<https://w3id.org/sukilam-educational-metadata/data/教育メタデータ>）にある。教材の題名はrdfs:label',
+      '教育メタデータのプロパティはsem:の下にある日本語名：sem:教科、sem:学年、sem:学校種別、sem:指導要領コード、sem:時代、sem:キーワード、sem:視点、sem:発問、sem:単元、sem:授業場面、sem:学習指導案、sem:教材製作者、sem:地理情報_都道府県 など。値の多くはURIで、名前はそのURIのrdfs:label（例：<https://w3id.org/sukilam-educational-metadata/教科/社会>）',
+      'sem:指導要領コードの値は学習指導要領LODの細目のURI（cs:…）そのもの。教科書LODの単元のcs:cosItemと同じ細目を持つ教材を探せば、教科書の単元に合う教材が見つかる（コードをVALUESに入れてsparqlを送る）',
+      'キーワードのURIは、rdfs:seeAlsoでジャパンサーチの人物・キーワード（chname:葛飾北斎 など）につながり、人物はowl:sameAsでWikidata・DBpedia・国立国会図書館典拠につながる',
+      '教材で使った元資料は、教育メタデータと同じ末尾の教材メタデータ→sem:元資料メタデータ→sem:元資料 とたどる。元資料のタイトルはrdfs:label、所蔵先のページはschema:url、所蔵はsem:元の資料の出典',
+    ],
+    examples: [
+      { title: 'キーワードに「北斎」を含む教材と、その発問', query: 'SELECT ?e ?title ?question WHERE {\n  ?e sem:キーワード ?k ; rdfs:label ?title . ?k rdfs:label ?kl FILTER(CONTAINS(?kl, "北斎"))\n  OPTIONAL { ?e sem:発問 ?question }\n} LIMIT 20' },
+      { title: '学習指導要領の細目にリンクしている教材（中学校国語の細目。コード8310で始まる）', query: 'SELECT ?e ?title ?code WHERE {\n  ?e sem:指導要領コード ?code ; rdfs:label ?title\n  FILTER(STRSTARTS(STR(?code), "https://w3id.org/jp-cos/8310"))\n} LIMIT 20' },
+      { title: '教科ごとの教材の数', query: 'SELECT ?subject (COUNT(DISTINCT ?e) AS ?n) WHERE {\n  ?e sem:教科 ?s . ?s rdfs:label ?subject\n} GROUP BY ?subject ORDER BY DESC(?n) LIMIT 30' },
+      { title: 'ある教材で使った元資料と、所蔵先のページ', query: 'SELECT ?src ?title ?url ?holder WHERE {\n  <https://w3id.org/sukilam-educational-metadata/data/教材メタデータ/sxx-ac1_waseda01> sem:元資料メタデータ/sem:元資料 ?src .\n  ?src rdfs:label ?title ; schema:url ?url . OPTIONAL { ?src sem:元の資料の出典 ?holder }\n} LIMIT 30' },
+    ],
+  },
 ];
 
 export const byId = id => DATASETS.find(d => d.id === id);

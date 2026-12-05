@@ -13,6 +13,7 @@
 | dbpedia-ja | DBpedia Japanese | https://ja.dbpedia.org/sparql |
 | madb | メディア芸術データベース | https://mediaarts-db.artmuseums.go.jp/sparql |
 | wikidata | Wikidata | https://query.wikidata.org/sparql |
+| sukilam | S×UKILAM教育メタデータLOD（LODチャレンジ2023 データ作成部門 優秀賞） | https://dydra.com/ut-digital-archives/oi/sparql |
 
 データを追加するときは、`src/datasets.js`に1件書き足します。
 
@@ -41,6 +42,7 @@ MCPサーバーは、接続したLLMに使い方の説明（`src/tools.js`の`IN
 - 手塚治虫が原作のテレビアニメを、放送が始まった順に10作品並べて（メディア芸術データベース）
 - ジャパンサーチにある葛飾北斎の版画のうち、制作年が分かるものを古い順に教えて（ジャパンサーチ）
 - 国立国会図書館の件名「人形劇」の上位語と下位語を調べて、関連する資料をジャパンサーチで探して（Web NDL Authorities、ジャパンサーチ）
+- 葛飾北斎の作品を使った授業の教材を探して。どんな発問をしていて、学習指導要領のどの項目に対応している？（S×UKILAM教育メタデータLOD、学習指導要領LOD）
 
 ## 使い方
 
@@ -51,6 +53,8 @@ git clone https://github.com/Subara3/lod-mcp-jp.git
 cd lod-mcp-jp
 npm install
 ```
+
+npmに公開したあとは、cloneせずに`npx -y lod-mcp-jp`で起動できます（Claude Codeなら`claude mcp add lod -- npx -y lod-mcp-jp`）。
 
 Claude Codeに追加するときは、次のコマンドを実行します。
 
@@ -72,7 +76,7 @@ Claude Desktopに追加するときは、`claude_desktop_config.json`に次の�
 
 `site/index.html`では、次のことができます。
 
-- Claudeに質問する。自分のAnthropic APIキーを入力する方法と、審査用パスワードを入力する方法があります
+- AIに質問する。審査用パスワードでClaudeに質問する方法（最初はこれが選ばれています）と、自分のAnthropic APIキーでClaudeに、自分のOpenAI APIキーでChatGPTに質問する方法があります
 - キーワードで検索し、結果の内容と、ほかのデータとのリンクをたどる
 - 「MCPのツールを試す」で、LLMが使うのと同じツールを引数を指定して実行し、LLMが受け取る結果をそのまま確認する
 
@@ -88,18 +92,21 @@ python -m http.server 8767
 npm run vendor
 ```
 
+ChatGPTに質問するときは、ブラウザからOpenAIのResponses APIを直接呼び出し、このサーバーの`/mcp`をリモートMCPとして渡します（`src/openai-chat.js`）。
+
 ## テスト
 
 ```
 node test/smoke.mjs   # 共通の関数と、クエリ例
 node test/mcp.mjs     # MCPのクライアントからツールを実行する
 node test/chat.mjs    # Claudeへの質問の処理（Claude APIには接続しない）
-node test/endpoints.mjs  # 7つのSPARQLエンドポイントに、各データの最初のクエリ例を送る
+node test/openai-chat.mjs  # ChatGPTへの質問の処理（OpenAI APIには接続しない）
+node test/endpoints.mjs  # 8つのSPARQLエンドポイントに、各データの最初のクエリ例を送る
 ```
 
 `smoke.mjs`、`mcp.mjs`、`endpoints.mjs`は、実際のエンドポイントにクエリを送ります。
 
-`.github/workflows/check.yml`は、毎日日本時間の6時に、公開しているMCPサーバー（`test/remote.mjs`）と7つのエンドポイント（`test/endpoints.mjs`）を確かめます。
+`.github/workflows/check.yml`は、毎日日本時間の6時に、公開しているMCPサーバー（`test/remote.mjs`）と8つのエンドポイント（`test/endpoints.mjs`）を確かめます。
 
 ## リモート版
 
@@ -111,6 +118,10 @@ node test/endpoints.mjs  # 7つのSPARQLエンドポイントに、各データ�
 | /mcp | MCPサーバー（Streamable HTTP）。パスワードなしで使える。Claudeのカスタムコネクタや、ChatGPTのカスタムMCPサーバー（認証なし）に、このURLを追加する |
 | /chat | 審査用。パスワードを知っている人が、Workerに登録したAPIキーでClaudeに質問できる |
 | /usage | 審査用の利用枠の残りを返す（パスワードが必要） |
+| /stats | MCPのツールが実行された回数（ツールごと、日ごと）。Durable Objectに記録する。動作確認のテスト（`X-Lod-Test`ヘッダー付き）は数えない |
+| /status | 各データのSPARQLエンドポイントが応答するか。10分ごとに確かめ直し、結果をKVに置く |
+
+`/mcp`は、同じIPアドレスから1分間に300回までに制限しています（`wrangler.toml`の`MCP_LIMIT`）。データ提供元のエンドポイントに負荷をかけないためです。ClaudeやChatGPTのサーバーは多くの利用者で同じIPアドレスを使うので、上限は大きめにしています。
 
 `/chat`は、Claude APIのMCPコネクタに`/mcp`のURLを渡して、Claudeにツールを実行させます。利用額と質問の回数をKVに記録し、`wrangler.toml`の`BUDGET_USD`（合計の米ドル）か`DAILY_LIMIT`（1日の質問の回数）に達すると、`/chat`は質問を受け付けなくなります。
 
@@ -137,6 +148,18 @@ bash scripts/deploy.sh
 node test/worker.mjs                              # Workerの入口をNodeから実行する
 node test/remote.mjs https://（WorkerのURL）       # 動いているWorkerのMCPに接続する
 ```
+
+## npmとMCPレジストリへの公開
+
+`package.json`の`mcpName`と`server.json`の`name`（`io.github.Subara3/lod-mcp-jp`）は、同じ値にしておく必要があります。版を上げるときは、`package.json`と`server.json`の`version`をそろえます。
+
+```
+npm publish --access public
+mcp-publisher login github
+mcp-publisher publish
+```
+
+`mcp-publisher`は、MCPレジストリ（https://github.com/modelcontextprotocol/registry ）の公開用のコマンドです。
 
 ## ライセンス
 

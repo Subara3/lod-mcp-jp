@@ -19,10 +19,10 @@ writeFileSync(new URL('index.html', dist), html);
 for (const f of ['og.png', 'favicon.svg']) copyFileSync(new URL(`site/${f}`, root), new URL(f, dist));
 
 // ブラウザで使うファイルだけを写す（mcp.js と server.js はNode用）
-for (const f of ['core.js', 'tools.js', 'datasets.js', 'chat.js']) copyFileSync(new URL(`src/${f}`, root), new URL(`src/${f}`, dist));
+for (const f of ['core.js', 'tools.js', 'datasets.js', 'chat.js', 'openai-chat.js']) copyFileSync(new URL(`src/${f}`, root), new URL(`src/${f}`, dist));
 for (const f of readdirSync(new URL('site/vendor/', root))) copyFileSync(new URL(`site/vendor/${f}`, root), new URL(`vendor/${f}`, dist));
 
-// ページの中のスクリプトはハッシュで許可する。接続先は、SPARQLエンドポイントとClaude APIとこのWorkerだけにする
+// ページの中のスクリプトはハッシュで許可する。接続先は、SPARQLエンドポイントとClaude API・OpenAI APIとこのWorkerだけにする
 const scripts = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m => `'sha256-${createHash('sha256').update(m[1]).digest('base64')}'`);
 const endpoints = [...new Set(DATASETS.map(d => new URL(d.endpoint).origin))];
 const csp = [
@@ -31,7 +31,7 @@ const csp = [
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   'font-src https://fonts.gstatic.com',
   'img-src * data:',
-  `connect-src 'self' https://api.anthropic.com ${endpoints.join(' ')}`,
+  `connect-src 'self' https://api.anthropic.com https://api.openai.com ${endpoints.join(' ')}`,
   "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'", "object-src 'none'",
 ].join('; ');
 writeFileSync(new URL('_headers', dist), `/*
@@ -39,4 +39,4 @@ writeFileSync(new URL('_headers', dist), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
 `);
-console.log(`dist/ を作りました（スクリプト${scripts.length}つ、接続先${endpoints.length + 2}つ）`);
+console.log(`dist/ を作りました（スクリプト${scripts.length}つ、接続先${endpoints.length + 3}つ）`);

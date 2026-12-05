@@ -3,10 +3,14 @@
 //   /mcp   だれでも使えるMCPサーバー（Streamable HTTP）。ClaudeなどにこのURLを追加して使う
 //   /chat  審査用。パスワードを知っている人だけ、Workerに登録したAPIキーでClaudeに質問できる。利用額を記録し、上限に達したら受け付けない
 //   /usage 審査用パスワードで、利用枠の残りを返す
+//   /stats MCPのツールが実行された回数（ツールごと、日ごと）
+//   /status 各データのSPARQLエンドポイントが応答するか（10分ごとに確かめ直す）
 import Anthropic from '@anthropic-ai/sdk';
 import { WebStandardStreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js';
 import { build } from '../src/mcp.js';
 import { runChat } from '../src/chat.js';
+import { ping } from '../src/core.js';
+import { DATASETS } from '../src/datasets.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, DELETE, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization, Mcp-Session-Id, Mcp-Protocol-Version, Last-Event-ID', 'Access-Control-Expose-Headers': 'Mcp-Session-Id' };
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS } });
@@ -28,7 +32,54 @@ async function allowed(request, env) {
   return diff === 0;
 }
 
-async function mcp(request) {
+// MCPのツールが実行された回数を数えるDurable Object。1つだけ作り、すべてのWorkerから数を送る
+export class Stats {
+  constructor(state) {
+    this.sql = state.storage.sql;
+    this.sql.exec('CREATE TABLE IF NOT EXISTS calls (day TEXT NOT NULL, tool TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (day, tool))');
+  }
+  async fetch(request) {
+    if (request.method === 'POST') {
+      const names = (await request.json()).filter(n => typeof n === 'string' && /^[a-z_]{1,40}$/.test(n));
+      for (const n of names) this.sql.exec('INSERT INTO calls VALUES (?, ?, 1) ON CONFLICT (day, tool) DO UPDATE SET n = n + 1', today(), n);
+      return new Response('ok');
+    }
+    const by_tool = Object.fromEntries(this.sql.exec('SELECT tool, SUM(n) AS n FROM calls GROUP BY tool ORDER BY n DESC').toArray().map(r => [r.tool, r.n]));
+    const days = this.sql.exec('SELECT day, SUM(n) AS n FROM calls GROUP BY day ORDER BY day DESC LIMIT 30').toArray().reverse();
+    const since = this.sql.exec('SELECT MIN(day) AS d FROM calls').toArray()[0]?.d || null;
+    return Response.json({ total: Object.values(by_tool).reduce((a, b) => a + b, 0), since, by_tool, days });
+  }
+}
+const statsOf = env => env.STATS.get(env.STATS.idFromName('all'));
+
+// tools/call の数を記録する。動作確認のテスト（X-Lod-Test）は数えない
+async function count(request, env) {
+  if (!env.STATS || request.headers.get('X-Lod-Test')) return;
+  let body; try { body = await request.json(); } catch { return; }
+  const names = (Array.isArray(body) ? body : [body]).filter(m => m?.method === 'tools/call').map(m => m.params?.name);
+  if (names.length) await statsOf(env).fetch('https://stats/add', { method: 'POST', body: JSON.stringify(names) });
+}
+
+// 各データのエンドポイントが応答するか。結果はKVに置き、10分たったら確かめ直す
+const STATUS_TTL = 10 * 60 * 1000;
+const checkAll = async () => ({ at: new Date().toISOString(), items: Object.fromEntries(await Promise.all(DATASETS.map(async d => [d.id, await ping(d.id)]))) });
+async function status(env, ctx) {
+  const saved = await env.USAGE.get('status', 'json');
+  if (saved && Date.now() - Date.parse(saved.at) < STATUS_TTL) return json(saved);
+  const refresh = checkAll().then(async s => { await env.USAGE.put('status', JSON.stringify(s)); return s; });
+  // 古い結果があれば先に返し、確かめ直すのは後で行う
+  if (saved) { ctx.waitUntil(refresh); return json(saved); }
+  return json(await refresh);
+}
+
+async function mcp(request, env, ctx) {
+  // 同じIPアドレスからの連続した呼び出しを制限する（データ提供元のエンドポイントに負荷をかけないため）。
+  // ClaudeやChatGPTのサーバーは多くの利用者で同じIPアドレスを使うので、上限は大きめにしてある
+  if (env.MCP_LIMIT && request.method === 'POST') {
+    const { success } = await env.MCP_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || 'unknown' });
+    if (!success) return json({ jsonrpc: '2.0', id: null, error: { code: -32000, message: '短時間に呼び出しが集中したため、一時的に制限しています。1分ほど待ってから実行してください' } }, 429);
+  }
+  if (request.method === 'POST') ctx.waitUntil(count(request.clone(), env).catch(() => {}));
   // ステートレスで動かす。リクエストごとにサーバーを作る
   const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true });
   const server = build();
@@ -72,7 +123,9 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname === '/mcp') return mcp(request);
+    if (url.pathname === '/mcp') return mcp(request, env, ctx);
+    if (url.pathname === '/stats') return env.STATS ? withCors(await statsOf(env).fetch('https://stats/')) : json({ error: 'not configured' }, 404);
+    if (url.pathname === '/status') return status(env, ctx);
     if (url.pathname === '/chat' && request.method === 'POST') return chat(request, env, ctx);
     if (url.pathname === '/usage') return (await allowed(request, env)) ? json(remaining(env, await readUsage(env))) : json({ error: 'パスワードが違います' }, 401);
     return json({ error: 'not found' }, 404);

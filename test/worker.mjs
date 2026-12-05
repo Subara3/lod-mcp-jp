@@ -7,7 +7,12 @@ import { StreamableHTTPClientTransport } from '@modelcontextprotocol/sdk/client/
 const store = new Map();
 const env = { JUDGE_PASSWORD: 'test-only-password', BUDGET_USD: '1', DAILY_LIMIT: '2',
   USAGE: { get: async (k, t) => store.has(k) ? (t === 'json' ? JSON.parse(store.get(k)) : store.get(k)) : null, put: async (k, v) => { store.set(k, v); } } };
-const ctx = { waitUntil() {} };
+// Durable Objectと回数制限の代わり。記録された名前と、制限するかどうかを外から変えられる
+const added = [], limiter = { allow: true };
+env.STATS = { idFromName: () => 'all', get: () => ({ fetch: async (u, init) => { if (init?.method === 'POST') { added.push(...JSON.parse(init.body)); return new Response('ok'); } return Response.json({ total: added.length, since: null, by_tool: {}, days: [] }); } }) };
+env.MCP_LIMIT = { limit: async () => ({ success: limiter.allow }) };
+const pending = [];
+const ctx = { waitUntil(p) { pending.push(p); } };
 const BASE = 'https://worker.test';
 const hit = (path, init) => worker.fetch(new Request(BASE + path, init), env, ctx);
 let ng = 0;
@@ -23,6 +28,16 @@ check('MCP tools/call search', !r.isError && r.content[0].text.includes('ごん�
 const e = await client.callTool({ name: 'sparql', arguments: { dataset: 'textbook', query: 'DROP GRAPH <x>' } });
 check('MCP 読むだけ', e.isError === true, e.content[0].text);
 await client.close();
+await Promise.all(pending);
+check('ツールの実行回数を記録', added.join(',') === 'search,sparql', added.join(','));
+check('/stats', (await (await hit('/stats')).json()).total === 2);
+limiter.allow = false;
+const lim = await hit('/mcp', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json, text/event-stream' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/list' }) });
+check('回数制限で429', lim.status === 429, (await lim.json()).error?.message);
+limiter.allow = true;
+const st = await (await hit('/status')).json();
+check('/status', Object.keys(st.items).length === 8 && typeof st.items.textbook.ok === 'boolean', Object.entries(st.items).map(([k, v]) => `${k}:${v.ok ? 'OK' : 'NG'}`).join(' '));
+check('/status は保存した結果を使う', JSON.parse(store.get('status')).at === st.at);
 
 // 審査用の窓口：パスワードと上限
 const post = (pw, body) => hit('/chat', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(pw ? { Authorization: 'Bearer ' + pw } : {}) }, body: JSON.stringify(body) });

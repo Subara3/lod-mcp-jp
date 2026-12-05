@@ -47,6 +47,13 @@ async function fetchJson(d, q, timeout) {
   return j;
 }
 
+// エンドポイントが応答するかを確かめる（結果は使い回さない）。稼働状況の表示に使う
+export async function ping(id, timeout = 10000) {
+  const d = need(id), t = Date.now();
+  try { await fetchJson(d, 'ASK { ?s ?p ?o }', timeout); return { ok: true, ms: Date.now() - t }; }
+  catch (e) { return { ok: false, ms: Date.now() - t, error: e.message }; }
+}
+
 // クエリを送る。宣言されていない接頭辞だけ追加する
 export async function sparql(id, query, { timeout = 30000, raw = false } = {}) {
   const d = need(id);

@@ -1,4 +1,4 @@
-# 毎日、公開しているMCPサーバーと7つのSPARQLエンドポイントが動いているかを確かめる。
+# 毎日、公開しているMCPサーバーと8つのSPARQLエンドポイントが動いているかを確かめる。
 # 失敗すると、GitHubからリポジトリの持ち主に通知が届く
 name: 動作確認
 on:
@@ -18,6 +18,6 @@ jobs:
       - run: npm ci
       - name: 公開しているMCPサーバー
         run: node test/remote.mjs https://lod-mcp-jp.subara3.workers.dev
-      - name: 7つのSPARQLエンドポイント
+      - name: 8つのSPARQLエンドポイント
         if: always()
         run: node test/endpoints.mjs

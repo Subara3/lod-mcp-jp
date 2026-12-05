@@ -1,0 +1,255 @@
+{
+  "model": "claude-opus-5-5",
+  "mcpUrl": "https://lod-mcp-jp.subara3.workers.dev/mcp",
+  "date": "2026-12-05T01:03:00.200Z",
+  "items": [
+    {
+      "question": "夏目漱石の作品で、いまの中学・高校の国語の教科書に載っているのはどれ？それぞれ何年に発表された作品？",
+      "without": {
+        "answer": "教科書の収録作品は出版社や改訂の年度によって変わるため、どの作品が「いま」載っているかを正確に確認することはできません。以下は、これまでの教科書でよく取り上げられてきた作品を、一般的な知識に基づいてまとめたものです。\n\n高校の教科書では、「こころ」がもっとも定番です。1914年(大正3年)に朝日新聞で連載されました。現在の学習指導要領では主に「文学国語」で扱われ、「先生と遺書」の部分、特にKとの関係を描いた場面が抜粋されることが多いです。\n\n次によく見られるのが「夢十夜」で、1908年(明治41年)に朝日新聞で連載されました。「第一夜」や「第六夜」などが「言語文化」や「文学国語」に収録されることがあります。\n\n評論・講演では、「現代日本の開化」(1911年・明治44年の講演)や「私の個人主義」(1914年の講演、1915年に発表)が、評論文の教材として使われることがあります。\n\nほかに教科書や副読本に載ることがある作品として、「吾輩は猫である」(1905〜1906年)、「坊っちゃん」(1906年)、「草枕」(1906年)、「三四郎」(1908年)、「文鳥」(1908年)などがあります。いずれも明治後期の作品です。\n\n中学校の教科書では、漱石の作品は高校ほど定番になっていません。文学史の紹介や読書案内のページで「坊っちゃん」や「吾輩は猫である」の冒頭が取り上げられる程度のことが多いと思われます。本文として収録されているかどうかは、出版社によって異なります。\n\n現行版の収録状況を正確に知りたい場合は、各教科書会社(光村図書、東京書籍、三省堂、教育出版、大修館書店、筑摩書房、数研出版など)のウェブサイトに載っている教科書の内容紹介や、文部科学省が毎年公表している「教科書目録」で確認するのがおすすめです。\n\n出典について:この回答は特定の資料を参照したものではなく、一般的な知識に基づいています。収録状況の確認先としては、上記の各教科書会社の公式サイトと文部科学省「教科書目録」が参考になります。",
+        "usd": 0.03254
+      },
+      "with": {
+        "answer": "夏目漱石の作品は、教科書LODの現行の中学・高校の国語教科書（検定2020〜2025年）に、主に5作品が載っていました。発表年はWikidataに登録されている発表日（P577）です。\n\n1. 坊っちゃん（中学校）：1906年\n・Wikidataの登録名は旧かなの「坊つちやん」です。\n・中学2年の「新しい国語 2」（2020年検定）に載っています。\n・中学2年の「伝え合う言葉 中学国語2」（2020年・2024年検定）に〈読書〉として載っています。\n・中学3年の「現代の国語 3」（2020年・2024年検定）に載っています。2024年版には「夏目漱石の世界」という単元もあります。\n\n2. 夢十夜（高校の言語文化・現代の国語）：1908年\n・「新編 言語文化」「精選言語文化」「新 言語文化」（「第一夜」）「言語文化」「高等学校 精選言語文化」「高等学校 標準言語文化」「高等学校 現代の国語」などに載っています（2021年検定）。\n・2025年検定の改訂版や「ちくま 現代の国語」にも載っています。\n\n3. こころ（高校の文学国語）：1914年\n・「精選 文学国語」「新 文学国語」「文学国語」「探求 文学国語」「高等学校 文学国語」「高等学校 標準文学国語」に載っています（2022年検定）。\n\n4. 現代日本の開化（高校の論理国語ほか）：1913年\n・「高等学校 論理国語」「精選 論理国語」「論理国語」に載っています。\n・「文学国語」にも【探究の扉】として載っています（いずれも2022年検定）。\n・1913年はWikidataに登録された発表日です。講演を文章にしたものなので、講演した年と違う可能性があります。\n\n5. 私の個人主義（高校の論理国語ほか）：発表年は見つかりませんでした\n・「精選 論理国語」と「文学国語」（〈参考〉として）に載っています（2022年検定）。\n・Wikidataにこの作品の項目がなかったため、発表年は確認できませんでした。\n\nこのほか、高校の教科書には次のものも載っていました。発表年はどれもWikidataで確認できませんでした。\n・漱石の漢詩「無題」：「探求 言語文化」（2021年、2025年改訂版）、「古典探究 漢文編」「精選 古典探究 漢文編」（2022年）\n・「夏目漱石・芥川龍之介往復書簡」：「精選 文学国語」（2022年）\n\nなお、「送夏目漱石之伊予」は正岡子規が漱石に贈った漢詩、「漱石枕流」は中国の故事で、漱石の作品ではないため外しました。作者解説やコラム（「漱石、漢詩をつくる」など）も除いています。\n\n使ったデータ：教科書LOD（textbook）、Wikidata\n根拠のURI：\n・教科書LODの単元\nhttps://w3id.org/jp-textbook/AA100000014878\nhttps://w3id.org/jp-textbook/AA100000015096\nhttps://w3id.org/jp-textbook/AA100000019821\nhttps://w3id.org/jp-textbook/AA100000015038\nhttps://w3id.org/jp-textbook/AA100000019714\nhttps://w3id.org/jp-textbook/AA100000025191\nhttps://w3id.org/jp-textbook/AA100000025148\nhttps://w3id.org/jp-textbook/AA100000025873\nhttps://w3id.org/jp-textbook/AA100000046769\nhttps://w3id.org/jp-textbook/AA100000037515\nhttps://w3id.org/jp-textbook/AA100000037581\nhttps://w3id.org/jp-textbook/AA100000037960\nhttps://w3id.org/jp-textbook/AA100000038869\nhttps://w3id.org/jp-textbook/AA100000038326\nhttps://w3id.org/jp-textbook/AA100000038792\nhttps://w3id.org/jp-textbook/AA100000038775\nhttps://w3id.org/jp-textbook/AA100000037961\nhttps://w3id.org/jp-textbook/AA100000026153\nhttps://w3id.org/jp-textbook/AA100000037889\n・Wikidataの作品\nhttp://www.wikidata.org/entity/Q1190533（坊つちやん）\nhttp://www.wikidata.org/entity/Q7699276（夢十夜）\nhttp://www.wikidata.org/entity/Q2623003（こころ）\nhttp://www.wikidata.org/entity/Q17217755（現代日本の開化）",
+        "tools": [
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "textbook"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "textbook",
+              "query": "SELECT ?school ?grade ?year ?name (SAMPLE(?u) AS ?unit) (SAMPLE(?bn) AS ?book) WHERE {\n  ?u a textbook:TeachingUnit ; schema:name ?name ; textbook:school ?school ; textbook:authorizedYear ?year .\n  OPTIONAL { ?u textbook:grade ?grade }\n  OPTIONAL { ?u schema:workExample/schema:isPartOf/schema:name ?bn }\n  FILTER(CONTAINS(?name, \"漱石\") || CONTAINS(?name, \"こころ\") || CONTAINS(?name, \"坊っちゃん\") || CONTAINS(?name, \"夢十夜\") || CONTAINS(?name, \"三四郎\") || CONTAINS(?name, \"草枕\") || CONTAINS(?name, \"現代日本の開化\") || CONTAINS(?name, \"私の個人主義\"))\n  FILTER(STR(?year) >= \"2016\")\n} GROUP BY ?school ?grade ?year ?name ORDER BY ?school ?grade LIMIT 100"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "textbook",
+              "query": "SELECT ?year ?name (SAMPLE(?u) AS ?unit) (SAMPLE(?bn) AS ?book) WHERE {\n  ?u a textbook:TeachingUnit ; schema:name ?name ; textbook:school <https://w3id.org/jp-textbook/school/高等学校> ; textbook:authorizedYear ?year .\n  OPTIONAL { ?u schema:workExample/schema:isPartOf/schema:name ?bn }\n  FILTER(CONTAINS(?name, \"漱石\") || ?name = \"こころ\" || CONTAINS(?name, \"坊っちゃん\") || CONTAINS(?name, \"三四郎\") || CONTAINS(?name, \"草枕\") || CONTAINS(?name, \"開化\") || CONTAINS(?name, \"個人主義\") || CONTAINS(?name, \"それから\") || CONTAINS(?name, \"門\") || CONTAINS(?name, \"吾輩\") || CONTAINS(?name, \"硝子戸\") || CONTAINS(?name, \"思い出す事\") || CONTAINS(?name, \"道草\") || CONTAINS(?name, \"明暗\") || CONTAINS(?name, \"文鳥\"))\n  FILTER(STR(?year) >= \"2022\")\n  FILTER(!CONTAINS(?name, \"漱石枕流\"))\n} GROUP BY ?year ?name ORDER BY ?year LIMIT 100"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "textbook",
+              "query": "SELECT ?year ?name (SAMPLE(?u) AS ?unit) (SAMPLE(?bn) AS ?book) WHERE {\n  ?u a textbook:TeachingUnit ; schema:name ?name ; textbook:school <https://w3id.org/jp-textbook/school/高等学校> ; textbook:authorizedYear ?year .\n  OPTIONAL { ?u schema:workExample/schema:isPartOf/schema:name ?bn }\n  FILTER(CONTAINS(?name, \"漱石\") || ?name IN (\"こころ\",\"三四郎\",\"草枕\",\"それから\",\"夢十夜\",\"現代日本の開化\",\"私の個人主義\",\"文鳥\",\"道草\",\"門\",\"坊っちゃん\",\"吾輩は猫である\",\"硝子戸の中\",\"思い出す事など\",\"明暗\",\"彼岸過迄\",\"行人\"))\n  FILTER(STR(?year) >= \"2022\")\n  FILTER(!CONTAINS(?name, \"漱石枕流\"))\n  FILTER(!CONTAINS(?name, \"：\") && !CONTAINS(?name, \" : \"))\n} GROUP BY ?year ?name ORDER BY ?year LIMIT 100"
+            }
+          },
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "wikidata"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "wikidata",
+              "query": "SELECT ?work ?label (MIN(?date) AS ?d) (MIN(?inc) AS ?i) WHERE {\n  ?work wdt:P50 wd:Q160566 ; rdfs:label ?label FILTER(LANG(?label) = \"ja\")\n  FILTER(?label IN (\"坊っちゃん\",\"夢十夜\",\"こころ\",\"現代日本の開化\",\"私の個人主義\"))\n  OPTIONAL { ?work wdt:P577 ?date }\n  OPTIONAL { ?work wdt:P571 ?inc }\n} GROUP BY ?work ?label"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "wikidata",
+              "query": "SELECT ?work ?label (MIN(?date) AS ?d) WHERE {\n  ?work wdt:P50 ?a . ?a rdfs:label \"夏目漱石\"@ja .\n  ?work rdfs:label ?label FILTER(LANG(?label) = \"ja\")\n  OPTIONAL { ?work wdt:P577 ?date }\n} GROUP BY ?work ?label ORDER BY ?d LIMIT 60"
+            }
+          },
+          {
+            "name": "search",
+            "input": {
+              "dataset": "wikidata",
+              "text": "私の個人主義",
+              "limit": 5
+            }
+          }
+        ],
+        "usd": 0.24320160000000002
+      }
+    },
+    {
+      "question": "小学4年の国語で「ごんぎつね」を学ぶと、学習指導要領ではどんな力を身につけることになっている？",
+      "without": {
+        "answer": "まず前提として、学習指導要領には「ごんぎつね」という作品名は書かれていません。学習指導要領は、どの作品で何を教えるかではなく、学年ごとに身につけるべき資質・能力を定めています。小学校国語は2学年ごとにまとめて示されており、4年生は「第3学年及び第4学年」の内容が該当します。「ごんぎつね」は現在、小学4年の国語教科書すべてに載っている物語教材で、教科書会社や教師はこの内容に沿って単元を組み立てています。そのうえで、現行の学習指導要領（平成29年告示）に照らすと、主に次のような力が対象になります。\n\n中心になるのは「C 読むこと」の文学的な文章を読む力です。具体的には、イ「登場人物の行動や気持ちなどについて、叙述を基に捉えること」、エ「登場人物の気持ちの変化や性格、情景について、場面の移り変わりと結び付けて具体的に想像すること」、オ「文章を読んで理解したことに基づいて、感想や考えをもつこと」、カ「文章を読んで感じたことや考えたことを共有し、一人一人の感じ方などに違いがあることに気付くこと」が当てはまります。\n\n「ごんぎつね」に当てはめると、次のような学習になります。いたずらばかりしていたごんが、兵十の母の死をきっかけに償いを始め、やがて兵十に気づいてほしいと願うようになるまでの気持ちの変化を、場面ごとの行動や言葉を根拠に読み取ります。また、ひがん花や、最後の場面で筒口から細く出ている青いけむりといった情景描写を、人物の心情と結び付けて想像します。結末について自分の考えをもち、友達と交流して感じ方の違いに気づくことも含まれます。最後の場面で視点がごんから兵十に移る点は、話し合いの題材としてよく取り上げられます。\n\n言語活動の例としては、「詩や物語などを読み、内容を説明したり、考えたことなどを伝え合ったりする活動」が示されています。\n\n「知識及び技能」の面では、「様子や行動、気持ちや性格を表す語句の量を増し」て語彙を豊かにすること、「文章全体の構成や内容の大体を意識しながら音読すること」、幅広く読書に親しむことなどが関連します。たとえば、ごんの気持ちを表す言葉を集めたり、場面の様子が伝わるように音読したり、新美南吉のほかの作品を読み広げたりする学習です。\n\n学年の目標で示される態度面として、「言葉がもつよさに気付くとともに、幅広く読書をし、国語を大切にして、思いや考えを伝え合おうとする態度を養う」ことも、この学習を通して目指されます。\n\nなお、上の条文の文言は記憶にもとづいて引用しているため、細かな表現は原文で確認してください。また、実際の単元目標や重点は教科書会社によって多少異なります。お使いの教科書の指導書や単元名の「めあて」も合わせて見ると、より具体的にわかります。\n\n出典：文部科学省「小学校学習指導要領（平成29年告示）」第2章第1節 国語 第3学年及び第4学年、文部科学省「小学校学習指導要領（平成29年告示）解説 国語編」",
+        "usd": 0.0462
+      },
+      "with": {
+        "answer": "小学4年の国語の教科書で「ごんぎつね」を扱う単元は、教科書LODで7件見つかりました（2019年検定の4社分と2023年検定の3社分）。それぞれの単元が結び付いている学習指導要領（平成29年告示の小学校国語、第3学年及び第4学年）の項目は、次のとおりです。\n\nすべての単元に共通する項目は3つです。\n・登場人物の気持ちの変化や性格、情景について、場面の移り変わりと結び付けて具体的に想像すること（読むこと エ）。中心となる力です。\n・詩や物語などを読み、内容を説明したり、考えたことなどを伝え合ったりする活動（読むことの言語活動 イ）。\n・様子や行動、気持ちや性格を表す語句の量を増し、話や文章の中で使うとともに、言葉には性質や役割による語句のまとまりがあることを理解し、語彙を豊かにすること（知識及び技能 オ）。\n\n一部の教科書の単元だけに結び付いている項目は、次のとおりです。\n・文章を読んで理解したことに基づいて、感想や考えをもつこと（読むこと オ）：教育出版、光村図書、学校図書、日本文教出版（2019年検定）、光村図書（2023年検定）\n・登場人物の行動や気持ちなどについて、叙述を基に捉えること（読むこと イ）：日本文教出版、光村図書（2019年検定）\n・文章を読んで感じたことや考えたことを共有し、一人一人の感じ方などに違いがあることに気付くこと（読むこと カ）：日本文教出版、光村図書（2019年検定）\n・言葉には、考えたことや思ったことを表す働きがあることに気付くこと：日本文教出版（2019年検定）\n・考えとそれを支える理由や事例、全体と中心など情報と情報との関係について理解すること：教育出版（2019年検定）\n・書くことの項目（文章の構成を考える、理由や事例との関係を明確にして書き表し方を工夫する、文章の感想や意見を伝え合う、物語をつくるなど想像したことを書く活動）：教育出版「ひろがる言葉」（2019年検定）\n・教材を選ぶときの観点として「生命を尊重し、他人を思いやる心を育てるのに役立つこと」：光村図書「はばたき」（2019年・2023年検定）\n\nまとめると、学習指導要領では、場面の移り変わりと結び付けて、ごんや兵十の気持ちの変化や性格、情景を具体的に想像する力を中心に身につけることになっています。あわせて、読んで考えたことを説明したり伝え合ったりすること、気持ちや様子を表す言葉を増やして語彙を豊かにすることも求められています。\n\nなお、「ごんぎつね」という名前の単元は、ほかにも小学4年の音楽（教育芸術社「小学生の音楽 4」）と中学2年の英語（SUNSHINE ENGLISH COURSE 2）にありました。ご質問は国語についてなので、ここでは除いています。また、上の出版社名は教科書名から判断したもので、データで確かめたのは教科書名だけです。\n\n使ったデータ：教科書LOD（textbook）、学習指導要領LOD（jp-cos）\n根拠にしたURI：\n教科書の単元\nhttps://w3id.org/jp-textbook/AA100000000154（新しい国語 四下、2019年検定）\nhttps://w3id.org/jp-textbook/AA100000000451（みんなと学ぶ 小学校国語 四年下、2019年検定）\nhttps://w3id.org/jp-textbook/AA100000000764（ひろがる言葉 小学国語 四下、2019年検定）\nhttps://w3id.org/jp-textbook/AA100000001062（国語四下 はばたき、2019年検定）\nhttps://w3id.org/jp-textbook/AA100000007663（新編 新しい国語 四下、2023年検定）\nhttps://w3id.org/jp-textbook/AA100000007947（ひろがる言葉 小学国語 四下、2023年検定）\nhttps://w3id.org/jp-textbook/AA100000008253（国語四下 はばたき、2023年検定）\n学習指導要領の項目\nhttps://w3id.org/jp-cos/82102C3231400000\nhttps://w3id.org/jp-cos/82102C3232200000\nhttps://w3id.org/jp-cos/82102C3115000000\nhttps://w3id.org/jp-cos/82102C3231500000\nhttps://w3id.org/jp-cos/82102C3231200000\nhttps://w3id.org/jp-cos/82102C3231600000\nhttps://w3id.org/jp-cos/82102C3111000000\nhttps://w3id.org/jp-cos/82102C3121000000\nhttps://w3id.org/jp-cos/82102C3221200000\nhttps://w3id.org/jp-cos/82102C3221300000\nhttps://w3id.org/jp-cos/82102C3221500000\nhttps://w3id.org/jp-cos/82102C3222300000\nhttps://w3id.org/jp-cos/8210300326000000",
+        "tools": [
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "textbook"
+            }
+          },
+          {
+            "name": "search",
+            "input": {
+              "text": "ごんぎつね",
+              "dataset": "textbook"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "textbook",
+              "query": "SELECT ?unit ?name ?grade ?year ?bookName ?item WHERE {\n  ?unit a textbook:TeachingUnit ; schema:name ?name .\n  FILTER(CONTAINS(?name, \"ごんぎつね\"))\n  OPTIONAL { ?unit textbook:grade ?grade }\n  OPTIONAL { ?unit textbook:authorizedYear ?year }\n  OPTIONAL { ?unit schema:workExample/schema:isPartOf/schema:name ?bookName }\n  OPTIONAL { ?unit cs:cosItem ?item }\n} LIMIT 100"
+            }
+          },
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "jp-cos"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jp-cos",
+              "query": "SELECT ?item ?text WHERE {\n VALUES ?item { cs:82102C3231400000 cs:82102C3232200000 cs:82102C3115000000 cs:82102C3231500000 cs:82102C3231200000 cs:82102C3231600000 cs:82102C3111000000 cs:82102C3121000000 cs:82102C3221200000 cs:82102C3221300000 cs:82102C3221500000 cs:82102C3222300000 cs:8210300326000000 }\n OPTIONAL { ?item schema:description ?text }\n}"
+            }
+          }
+        ],
+        "usd": 0.1279478
+      }
+    },
+    {
+      "question": "手塚治虫が原作のテレビアニメを、放送が始まった順に10作品並べて",
+      "without": {
+        "answer": "手塚治虫原作のテレビアニメを、放送開始の早い順に10作品並べます（日付は初回放送日）。\n\n1）鉄腕アトム　1963年1月1日（フジテレビ）\n2）ビッグX　1964年8月3日（TBS）\n3）W3（ワンダースリー）　1965年6月6日（フジテレビ）\n4）ジャングル大帝　1965年10月6日（フジテレビ）\n5）ジャングル大帝 進めレオ！　1966年10月5日（フジテレビ）\n6）悟空の大冒険　1967年1月7日（フジテレビ）\n7）リボンの騎士　1967年4月2日（フジテレビ）\n8）どろろ　1969年4月6日（フジテレビ）\n9）ふしぎなメルモ　1971年10月3日（TBS）\n10）海のトリトン　1972年4月1日（朝日放送・TBS系）\n\n「バンパイヤ」（1968年10月3日放送開始）は実写とアニメを合成した作品なので、このリストには入れていません。これを含める場合は、7番目のリボンの騎士と8番目のどろろの間に入ります。\n\n出典：手塚治虫公式サイト「TEZUKA OSAMU OFFICIAL」のアニメ作品一覧、および各作品のWikipedia日本語版の記事",
+        "usd": 0.029128
+      },
+      "with": {
+        "answer": "メディア芸術データベースで、原作者の欄に「手塚治虫」とあるテレビアニメのシリーズを探し、放送開始日の早い順に10作品を並べました。\n\n1. 鉄腕アトム：1963年1月1日に放送開始、フジテレビ、全193話\n2. 銀河少年隊：1963年4月7日に放送開始、NHK\n3. ビッグX：1964年8月3日に放送開始、TBS\n4. W3：1965年6月6日に放送開始、フジテレビ\n5. ジャングル大帝：1965年10月6日に放送開始、フジテレビ\n6. ジャングル大帝 進めレオ!：1966年10月5日に放送開始、フジテレビ\n7. 悟空の大冒険：1967年1月7日に放送開始、フジテレビ\n8. リボンの騎士：1967年4月2日に放送開始、フジテレビ\n9. バンパイヤ：1968年10月3日に放送開始、フジテレビ\n10. どろろ：1969年4月6日に放送開始、フジテレビ\n\n1969年1月2日に放送が始まった「ワンダー君の初夢宇宙旅行」（NHK）は、手塚治虫が「原作」ではなく「原案」として登録されているので、上の10作品には入れていません。これを含める場合は「どろろ」が11番目になります。放送局はデータの略号（CXなど）を局名に直しました。話数は、データに入っていたのが「鉄腕アトム」だけでした。\n\nこの後も「ふしぎなメルモ」（1971年）、「海のトリトン」（1972年）、「ワンサくん」「ミクロイドS」（1973年）、「ジェッター マルス」（1977年）、「鉄腕アトム（新）」（1980年）などが続きます。\n\n使ったデータ：メディア芸術データベース（madb）\n出典：独立行政法人国立美術館国立アートリサーチセンター「メディア芸術データベース」（https://mediaarts-db.artmuseums.go.jp/）\n根拠にしたURI：\nhttps://mediaarts-db.artmuseums.go.jp/id/C7163\nhttps://mediaarts-db.artmuseums.go.jp/id/C7186\nhttps://mediaarts-db.artmuseums.go.jp/id/C7192\nhttps://mediaarts-db.artmuseums.go.jp/id/C7183\nhttps://mediaarts-db.artmuseums.go.jp/id/C7200\nhttps://mediaarts-db.artmuseums.go.jp/id/C7300\nhttps://mediaarts-db.artmuseums.go.jp/id/C7312\nhttps://mediaarts-db.artmuseums.go.jp/id/C7322\nhttps://mediaarts-db.artmuseums.go.jp/id/C7243\nhttps://mediaarts-db.artmuseums.go.jp/id/C7378\nhttps://mediaarts-db.artmuseums.go.jp/id/C7251",
+        "tools": [
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "madb"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "madb",
+              "query": "SELECT ?s ?label ?date ?c ?n ?pub WHERE {\n  ?s a class:AnimationTVRegularSeries ; rdfs:label ?label ; ma:originalWorkCreator ?c .\n  FILTER(CONTAINS(?c, \"手塚治虫\"))\n  ?s schema:startDate ?date .\n  OPTIONAL { ?s schema:numberOfEpisodes ?n }\n  OPTIONAL { ?s schema:publisher ?pub }\n} ORDER BY ?date LIMIT 20"
+            }
+          }
+        ],
+        "usd": 0.0600522
+      }
+    },
+    {
+      "question": "ジャパンサーチにある葛飾北斎の版画のうち、制作年が分かるものを古い順に教えて",
+      "without": {
+        "answer": "私はジャパンサーチのデータベースを直接検索できないため、現在の登録件数や各館が付けた制作年をそのまま古い順に並べることはできません。ここでは、ジャパンサーチに多く登録されている北斎の代表的な版画を、一般に知られる制作年に沿って紹介します。年代は通説の目安で、所蔵館ごとのメタデータでは「頃」や幅を持った表記になっていることがあります。\n\n最も早いのは、勝川春朗の名でデビューした安永8年(1779年)頃の役者絵です。続いて1780年代から1790年代の春朗期には、役者絵や遠近法を用いた浮絵が制作されました。1790年代後半から1800年代初めの宗理期には、狂歌摺物が多く作られています。享和から文化初年(1801年から1806年頃)には、複数のシリーズが知られる小判の「東海道五十三次」などの風景版画も手がけました。\n\n円熟期の錦絵としてよく登録されているのは次のような作品です。最も有名な「富嶽三十六景」は天保元年から3年頃(1830年から1832年頃)で、「神奈川沖浪裏」「凱風快晴」などを含みます。そのほか、「琉球八景」が天保3年(1832年)頃、「諸国瀧廻り」「千絵の海」「詩哥写真鏡」や大判の花鳥図がいずれも天保4年(1833年)頃、「諸国名橋奇覧」が天保5年(1834年)頃、「百人一首うばがゑとき」が天保6年から7年(1835年から1836年)頃です。\n\n木版の絵本も含めるなら、『画本東都遊』が享和2年(1802年)、『北斎漫画』初編が文化11年(1814年)、『富嶽百景』初編が天保5年(1834年)に刊行されています。\n\nジャパンサーチで実際の登録データを古い順に確かめたい場合は、キーワードに「葛飾北斎」と入れて検索してください。そのうえで、資料の種類や時代・年代の項目で絞り込み、並べ替え機能で年代順にすると便利です。同じ作品でも東京国立博物館、国立国会図書館、すみだ北斎美術館、島根県立美術館などの所蔵館によって制作年の表記が異なることがあるので、各資料の詳細ページの「制作年」や「年代」欄を確認することをおすすめします。\n\n出典:ジャパンサーチ(https://jpsearch.go.jp/)、すみだ北斎美術館ウェブサイトの北斎の生涯と作品解説(https://hokusai-museum.jp/)、東京国立博物館 ColBase(https://colbase.nich.go.jp/)の葛飾北斎作品データ。いずれも一般的な知識の参照先として挙げたもので、今回私が直接閲覧して確認したものではありません。",
+        "usd": 0.03852
+      },
+      "with": {
+        "answer": "ジャパンサーチで作者が葛飾北斎（chname:葛飾北斎）、種類が版画（type:版画）の資料を検索しました。年の情報が入っているものだけでも1,500件を超えるため、1件ずつではなく年ごとにまとめ、古い順に主な作品を挙げます。年は各資料に登録されている発行年（schema:datePublished）か、時代・制作年（schema:temporal、schema:dateCreated）です。\n\n1779年：正宗娘おれん 瀬川菊之丞（1件。今回の検索で最も古い年）\n1781年：新板浮絵両国喬夕涼花火見物之図、浮絵一ノ谷合戦坂落之図、浮絵忠臣蔵夜討之図など5件\n1789年：そがの五郎ときむね 市川男女蔵、（娼家）、七月 盆おどり、九月 じどうのおとりやたいなど9件\n1791年：三月 赤坂やつこぎやうれつ（1件）\n1792年：かけきよ 市川ゑび蔵（2件。年は時代の欄だけに入っています）\n1795年：赤さは十内 坂田半五郎、水辺の鶏親子と竹垣に花など3件\n1796年：東海道 浜松、百人一首うはかゑとき 持統天皇、辰春 竹田口上など5件\n1797年：江島春望、巳春など4件\n1798年：新板浮絵忠臣蔵 第三段目、午のはつ春など6件\n1799年：（宝船）、（雪）、（極印千右衛門と送りの女）など5件\n1800年：新版浮絵 浦島竜宮入之図（1件）\n1801年：亀井戸開帳、五大力、風流 無くてなゝくせ（遠目鏡）など9件\n1803年：両国夕涼、不二之峯、浄瑠璃十二段草子、諸芸三十六のつゝき 能狂言など18件\n1804年：東海道五十三次の各宿場（あかさか、しな川、おかざき など）、かなてほん忠臣蔵など534件（最も多い年）\n1805年：おしおくりはとうつうせんのづ、乙丑春など4件。ほかに『新編水滸画伝』の挿絵が1件\n1806年：仮名手本忠臣蔵（初段から十一段目）、たかはしのふじ、くだんうしがふち、よつや十二そう、隅田川両岸一覧 浅草寺の入相など43件\n1807年：唐土紂王館の段（1件）\n1809年：己巳（1件）\n1810年：東海道五十三次 絵本駅路鈴\n1811年：鳥羽画集会、新板浮絵新吉原大門口之図、近江八景など\n1817年：府中 鞠子へ一里半（1件）\n1818年：元禄歌仙貝合の各図、五歌仙、富嶽三十六景 神奈川沖波裏、東海道名所一覧など\n1820年：七里ヶ浜ヨリ腰越ヲ眺望、羽衣、見立忠臣蔵 八段目など7件\n1821年：元禄歌仙貝合（しゞみ貝、すゞめ貝 など）5件\n1822年：馬尽（馬除、駒菖蒲、竹馬 など）、四性ノ内、柘榴垣連五番之内和漢画兄弟など\n1828年：元禄歌仙貝合（ほら貝、紫貝 など）6件\n1830年：百物語 お岩さん、雪月花 淀川など15件\n1830〜1832年：冨嶽三十六景（神奈川沖浪裏、山下白雨、甲州石班澤、深川万年橋下 など。制作年を幅で登録している資料）\n1831年：千絵の海、信州陬防湖水氷渡、勝景奇覧など455件\n1832年：琉球八景、諸国滝廻りなど42件\n1833年：勝景雪月花、詩歌写真鏡など110件\n1834年：藤・鶺鴒、文鳥・辛夷花など3件\n1835年：百人一うはかゑとき（小野の小町、持統天皇 など）、勝景奇覧、梅に月など59件\n1836年：百人一宇波かゑとき 安倍仲麿（1件）\n1848年：地方測量之図、七福神の獅子舞など3件\n1851年：富貴延年（1件）\n1871年：〔不忍池弁天〕（1件）\n1890年：北斎叢画 花鳥画譜（9件）\n1891年：雲中の獅子（『北斎写真画譜』）（1件）\n1895年：中古諸名家美人競後編 巻十二〔北斎筆雪中美人ノ図〕（1件）\n1921年：百人一首乳かゑとき 中納言敦忠（1件）\n\n注意点が3つあります。\n1. 北斎は1849年に亡くなっているので、それより後の年は、没後に刷られたものや出版されたものの年だと考えられます。データには、それを示す説明はありませんでした。\n2. 同じ作品でも、所蔵館によって登録されている年が違うことがあります。たとえば「神奈川沖波裏」は1818年の資料と1830〜1832年の資料があり、元禄歌仙貝合は1818年、1821年、1828年に分かれています。年は所蔵館の登録どおりで、本当の制作年かどうかは確認していません。\n3. 発行年がなく、時代や制作年の欄だけに年が入っている資料（冨嶽三十六景の文化遺産オンライン登録分など）は、年ごとの件数に入っていません。冨嶽三十六景のように年に幅がある資料もあり、年ごとの件数はおおよその数です。\n\n使ったデータ：ジャパンサーチ（出典：ジャパンサーチ「浮世絵ポータルデータベース」ほか各データベースのメタデータ）\n根拠のURI（例）：\nhttps://jpsearch.go.jp/data/arc_nishikie-tnm_C0075323 （1779年 正宗娘おれん）\nhttps://jpsearch.go.jp/data/arc_nishikie-BA31316986_104 （1792年 かけきよ）\nhttps://jpsearch.go.jp/data/arc_nishikie-LOC00590 （1799年 雪）\nhttps://jpsearch.go.jp/data/arc_nishikie-arcUP1715 （1806年 仮名手本忠臣蔵 初段）\nhttps://jpsearch.go.jp/data/bunka-550158 （1805年 新編水滸画伝 挿絵）\nhttps://jpsearch.go.jp/data/bunka-174834 （1810年 絵本駅路鈴）\nhttps://jpsearch.go.jp/data/arc_nishikie-mia_8217 （1822年 馬尽 馬除）\nhttps://jpsearch.go.jp/data/bunka-246760 （1830〜1832年 冨嶽三十六景 神奈川沖浪裏）\nhttps://jpsearch.go.jp/data/arc_nishikie-tnm_C0007074 （1834年 藤・鶺鴒）\nhttps://jpsearch.go.jp/data/arc_nishikie-MFA_21_6723 （1836年 百人一宇波かゑとき 安倍仲麿）\nhttps://jpsearch.go.jp/data/arc_nishikie-MFA_21_6875 （1848年 地方測量之図）\nhttps://jpsearch.go.jp/data/arc_nishikie-LOC01973 （1891年 雲中の獅子）\n作者のURI：https://jpsearch.go.jp/entity/chname/葛飾北斎",
+        "tools": [
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "jps"
+            }
+          },
+          {
+            "name": "describe_class",
+            "input": {
+              "dataset": "jps",
+              "class": "type:版画"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?s ?label (SAMPLE(?dc) AS ?created) (SAMPLE(?dp) AS ?published) (SAMPLE(?t) AS ?temporal) WHERE {\n?s schema:creator chname:葛飾北斎 ; a type:版画 ; rdfs:label ?label .\nOPTIONAL{?s schema:dateCreated ?dc}\nOPTIONAL{?s schema:datePublished ?dp}\nOPTIONAL{?s schema:temporal ?t}\nFILTER(BOUND(?dc)||BOUND(?dp)||BOUND(?t))\n} GROUP BY ?s ?label ORDER BY ?created ?published ?temporal LIMIT 100"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?y (COUNT(DISTINCT ?s) AS ?n) (GROUP_CONCAT(DISTINCT ?label; separator=\" / \") AS ?titles) WHERE {\n?s schema:creator chname:葛飾北斎 ; a type:版画 ; rdfs:label ?label ; schema:datePublished ?dp .\nBIND(xsd:integer(SUBSTR(STR(?dp),1,4)) AS ?y)\nFILTER(BOUND(?y))\n} GROUP BY ?y ORDER BY ?y LIMIT 100"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?s ?label ?t ?dc WHERE {\n?s schema:creator chname:葛飾北斎 ; a type:版画 ; rdfs:label ?label .\nFILTER NOT EXISTS {?s schema:datePublished ?dp}\nOPTIONAL{?s schema:temporal ?t}\nOPTIONAL{?s schema:dateCreated ?dc}\nFILTER((BOUND(?t) && !CONTAINS(STR(?t),\"undefined\")) || BOUND(?dc))\n} ORDER BY ?t LIMIT 50"
+            }
+          }
+        ],
+        "usd": 0.2116054
+      }
+    },
+    {
+      "question": "国立国会図書館の件名「人形劇」の上位語と下位語を調べて、関連する資料をジャパンサーチで探して",
+      "without": {
+        "answer": "先にお断りすると、私はこの会話でWeb NDL Authoritiesやジャパンサーチに実際にアクセスして検索することができません。そのため、件名の関係や検索結果を確認済みの事実としてお伝えすることはできません。以下は、私の知識に基づく見込みと、ご自身で確実に調べるための手順です。\n\n件名「人形劇」の上位語と下位語は、国立国会図書館の典拠データベース「Web NDL Authorities」で確認できます。サイトで「人形劇」を検索し、普通件名の典拠レコードを開くと、上位語(BT)、下位語(NT)、関連語(RT)、同義語(UF)が表示されます。\n\n私の知識では、上位語は「演劇」とされている可能性が高いと考えます。下位語や関連語には、「人形浄瑠璃」「文楽」「影絵芝居」「操り人形」のような日本の伝統的な人形芝居や、人形劇の種類を表す語が並んでいると予想されます。ただし、これらがNTなのかRTなのか、また語形が正確にこのとおりかは確認できていません。典拠レコードの表示を必ず正としてください。各件名のページに出ている典拠ID(00で始まる番号)も控えておくと、あとで書誌検索に使えます。\n\nジャパンサーチでは、トップページの検索窓に件名の語を入れて横断検索します。まず「人形劇」で全体の件数と傾向をつかみ、次に典拠で確認した上位語や下位語、たとえば「人形浄瑠璃」「文楽」「影絵」なども検索すると範囲を広げられます。結果画面では、データベース、資料の種類、時代、所蔵機関などで絞り込めます。ジャパンサーチは国立国会図書館の書籍だけでなく、博物館や美術館の画像、錦絵、写真、人形の実物資料、芸能のアーカイブなども集めています。たとえば文楽なら、国立劇場の上演記録や番付、浮世絵に描かれた人形芝居の場面などが見つかる見込みがあります。上位語の「演劇」は対象が広すぎるので、「演劇 人形」のように組み合わせるか、絞り込み機能と併用するのが実用的です。\n\nさらに網羅的に図書を探したい場合は、国立国会図書館サーチで件名検索を指定し、典拠で確認した件名をそのまま入力すると、その件名が付与された図書を正確に取り出せます。\n\n実際の典拠レコードの内容や検索結果を貼り付けていただければ、上位語・下位語の整理や、どの資料を優先して見るべきかの判断をお手伝いします。\n\n出典\n国立国会図書館 Web NDL Authorities(https://id.ndl.go.jp/auth/ndla/)\nジャパンサーチ(https://jpsearch.go.jp/)\n国立国会図書館サーチ(https://ndlsearch.ndl.go.jp/)\n※上記はいずれも調べ方の案内先として示したもので、本回答作成時に内容を閲覧・確認したものではありません。",
+        "usd": 0.0307
+      },
+      "with": {
+        "answer": "国立国会図書館の件名「人形劇」の上位語は「演劇」、下位語は「ペープサート」「影絵」「人形浄瑠璃」の3つです。ジャパンサーチでは「人形劇」をテーマにした資料が170件あり、下位語に関わる資料も見つかりました。\n\n1. 件名「人形劇」の上位語と下位語（Web NDL Authorities）\n件名「人形劇」（ndlsh:00568515）には、次の語が登録されています。\n・上位語：演劇\n・下位語：ペープサート、影絵、人形浄瑠璃\n・関連語：操人形\n・別名：人形芝居、Puppet theater、Puppet plays\n・分類：日本十進分類法（NDC）の777、国立国会図書館分類表（NDLC）のKD611\n件名「人形劇」の後ろに「秋田県」「中国」「歴史」などの区分を付けた件名もあります（例：人形劇--日本--歴史、人形劇--製作・演出、人形劇--書目）。\n\n2. ジャパンサーチの関連資料\n(1) テーマ（schema:about）が「人形劇」の資料\nジャパンサーチのキーワード「人形劇」をテーマにした資料は、図書が167件、記事・論文が3件です。例は次のとおりです。\n・世界各国の人形劇\n・大東亜共栄圏の人形劇\n・日本人形劇年鑑 1982年版\n・現代に生きる伝統人形芝居\n・日本のからくり人形\n・ひょっこりひょうたん島熱中ノート\n・サンダーバード写真集\n・大人が読みたい平家物語：川本喜八郎の世界\n・手軽に上演できる人形劇とペープサート脚本集\n・人形劇団「ピーマン」誕生物語\n・人形劇に大喜び（記事・論文）\n\n(2) 下位語に関わる資料（図書以外）\n・人形浄瑠璃：文楽座人形浄瑠璃の興行のチラシなど（昭和2〜3年、古書・古文書）、映像資料「妹背山婦女庭訓：人形浄瑠璃文楽名演集」「義経千本桜 人形浄瑠璃文楽名演集」、阿波人形浄瑠璃舞台図\n・影絵：絵画「子供の遊び 影絵」、影絵芝居 第12景『版画』(合本)より、古書「児訓影絵喩」、映像資料「銀河鉄道の夜 影絵劇」「マレーシアクランタンの影絵人形芝居」、公演「影絵音楽団くぷくぷ「きんぎょが にげた」」\n・人形芝居（「人形劇」の別名）：映像資料「佐渡の人形芝居」「群馬の歌舞伎・人形芝居」、人形芝居図、記事「鳴子の一人遣い人形芝居」「猿倉人形芝居」\n・人形劇の団体・劇場：人形劇団プーク、人形劇団ポポロ、プーク人形劇場、人形劇場ひまわりホール\n\n「ペープサート」だけを扱う図書以外の資料は、今回の検索では見つかりませんでした（ペープサートは上の脚本集の書名に出てくるだけです）。また、上位語「演劇」のさらに上の語は調べていません。\n\n使ったデータ\nWeb NDL Authorities（国立国会図書館典拠データ）、ジャパンサーチ（メタデータ出典：ジャパンサーチ。各資料の画像などの利用条件は資料ごとに異なります）\n\n根拠にしたURI\nhttp://id.ndl.go.jp/auth/ndlsh/00568515（人形劇）\nhttp://id.ndl.go.jp/auth/ndlsh/00561951（演劇）\nhttp://id.ndl.go.jp/auth/ndlsh/01101578（ペープサート）\nhttp://id.ndl.go.jp/auth/ndlsh/00564451（影絵）\nhttp://id.ndl.go.jp/auth/ndlsh/00568516（人形浄瑠璃）\nhttp://id.ndl.go.jp/auth/ndlsh/00560417（操人形）\nhttps://jpsearch.go.jp/term/keyword/人形劇\nhttps://jpsearch.go.jp/data/dignl-1870211\nhttps://jpsearch.go.jp/data/dignl-12431289\nhttps://jpsearch.go.jp/data/dignl-13429977\nhttps://jpsearch.go.jp/data/dignl-12055198\nhttps://jpsearch.go.jp/data/miyagi-R000000054_I000068939_00\nhttps://jpsearch.go.jp/data/osaka-R100000107_I000009106_00\nhttps://jpsearch.go.jp/data/bibnl-22034293\nhttps://jpsearch.go.jp/data/adeac-R100000094_I000095288_00\nhttps://jpsearch.go.jp/data/keioobjecthub-8131\nhttps://jpsearch.go.jp/data/bunka-18737\nhttps://jpsearch.go.jp/data/arc_books-NIJL_100379480\nhttps://jpsearch.go.jp/data/bibnl-21408885\nhttps://jpsearch.go.jp/data/bibnl-23665445\nhttps://jpsearch.go.jp/data/waseda_enpaku_jdta-11844_01_2015_01\nhttps://jpsearch.go.jp/data/cria-RS_M_007\nhttps://jpsearch.go.jp/data/bibnl-22717844",
+        "tools": [
+          {
+            "name": "search",
+            "input": {
+              "dataset": "ndla",
+              "text": "人形劇"
+            }
+          },
+          {
+            "name": "describe_dataset",
+            "input": {
+              "dataset": "jps"
+            }
+          },
+          {
+            "name": "get_resource",
+            "input": {
+              "dataset": "ndla",
+              "uri": "ndlsh:00568515"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?s ?label ?type WHERE { ?s rdfs:label ?label . ?label bif:contains \"'人形劇'\" . ?s a ?type . FILTER(?type != type:図書) } LIMIT 30"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?s ?p ?label ?type WHERE { ?s ?p <https://jpsearch.go.jp/term/keyword/人形劇> ; rdfs:label ?label . OPTIONAL { ?s a ?type } } LIMIT 30"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?type (COUNT(?s) AS ?n) (SAMPLE(?s) AS ?ex) (SAMPLE(?label) AS ?exLabel) WHERE { ?s schema:about <https://jpsearch.go.jp/term/keyword/人形劇> ; a ?type ; rdfs:label ?label } GROUP BY ?type ORDER BY DESC(?n)"
+            }
+          },
+          {
+            "name": "sparql",
+            "input": {
+              "dataset": "jps",
+              "query": "SELECT ?s ?label ?type WHERE { ?s rdfs:label ?label . ?label bif:contains \"'人形浄瑠璃' OR '影絵' OR 'ペープサート' OR '人形芝居'\" . ?s a ?type . FILTER(?type NOT IN (type:図書, type:Keyword, type:Agent, type:雑誌, type:記事)) } LIMIT 30"
+            }
+          }
+        ],
+        "usd": 0.1262472
+      }
+    }
+  ]
+}
