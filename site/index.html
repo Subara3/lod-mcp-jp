@@ -181,7 +181,7 @@ textarea{min-height:150px;resize:vertical}
 .links li{margin:2px 0}
 .links b{font-weight:600;font-size:14px}
 
-/* 自分のClaudeで使う */
+/* ClaudeやChatGPTで使う */
 .copy{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:stretch;margin:8px 0;max-width:820px}
 .copy pre{margin:0;padding:10px 14px;border:1px solid #ddd;border-radius:4px;background:#f8f8f8;font:13px/1.6 "IBM Plex Mono",ui-monospace,Consolas,monospace;overflow:auto;white-space:pre-wrap;word-break:break-all}
 ol.steps{padding-left:24px;margin:8px 0}
@@ -280,7 +280,7 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 <nav>
   <a href="#chat" class="remote" hidden>Claudeに質問する</a>
   <a href="#try">検索してみる</a>
-  <a href="#use" class="remote" hidden>自分のClaudeで使う</a>
+  <a href="#use" class="remote" hidden>ClaudeやChatGPTで使う</a>
   <a href="#data">対応データ</a>
   <a href="#dev">MCPのツールを試す</a>
 </nav>
@@ -337,8 +337,8 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 </section>
 
 <section id="usesec" class="remote" hidden>
-<h2 id="use">自分のClaudeで使う</h2>
-<p>Claudeにこのサーバーを追加すると、会話の中でClaudeがデータを検索して答えるようになります。パスワードは不要です。追加するときに入力するURLは次のとおりです。</p>
+<h2 id="use">ClaudeやChatGPTで使う</h2>
+<p>ClaudeやChatGPTにこのサーバーを追加すると、会話の中でAIがデータを検索して答えるようになります。パスワードは不要です。追加するときに入力するURLは次のとおりです。</p>
 <div class="copy"><pre id="murl"></pre><button type="button" data-copy="murl">コピー</button></div>
 
 <h3>Claudeのアプリ（ブラウザ版・デスクトップ版）</h3>
@@ -353,6 +353,15 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
 
 <h3>Claude Code</h3>
 <div class="copy"><pre id="mcmd"></pre><button type="button" data-copy="mcmd">コピー</button></div>
+
+<h3>ChatGPT（ブラウザ版）</h3>
+<ol class="steps">
+  <li>ChatGPTのプラグイン（Plugins）の画面を開きます。</li>
+  <li>「+」を押し、カスタムMCPサーバーの追加（Add custom MCP server）を選びます。</li>
+  <li>名前とURLを入力し、認証（Authentication）で認証なし（No authentication）を選びます。</li>
+  <li>注意の表示を読んで「I understand and want to continue」を選び、プラグインとして作成（Create as a plugin）を押します。</li>
+</ol>
+<p class="meta">スマートフォンのアプリでは追加できません。手順の詳細は<a href="https://developers.openai.com/api/docs/guides/custom-mcp-server" target="_blank" rel="noopener">OpenAIの説明</a>にあります。</p>
 
 <h3>追加したあとの質問例</h3>
 <ul class="qs" id="uq"></ul>
@@ -382,7 +391,7 @@ details.tc pre{margin:0;padding:8px 12px;border-top:1px solid #e2e2e2;font:12px/
   </div>
 </div>
 </section>
-<footer class="foot">このサーバーとページのコードは MIT No Attribution（MIT-0）で公開しています。取得したデータの利用条件は、<a href="#data">対応データ</a>の表のとおりデータごとに異なります。</footer>
+<footer class="foot">このサーバーとページのコードは、<a href="https://github.com/Subara3/lod-mcp-jp">GitHub（Subara3/lod-mcp-jp）</a>で MIT No Attribution（MIT-0）として公開しています。取得したデータの利用条件は、<a href="#data">対応データ</a>の表のとおりデータごとに異なります。</footer>
 </main>
 <script type="module">
 import { TOOLS, DATASET_IDS, call } from '../src/tools.js';

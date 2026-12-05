@@ -108,7 +108,7 @@ node test/endpoints.mjs  # 7つのSPARQLエンドポイントに、各データ�
 | パス | 内容 |
 |---|---|
 | / | ブラウザで試すページ |
-| /mcp | MCPサーバー（Streamable HTTP）。パスワードなしで使える |
+| /mcp | MCPサーバー（Streamable HTTP）。パスワードなしで使える。Claudeのカスタムコネクタや、ChatGPTのカスタムMCPサーバー（認証なし）に、このURLを追加する |
 | /chat | 審査用。パスワードを知っている人が、Workerに登録したAPIキーでClaudeに質問できる |
 | /usage | 審査用の利用枠の残りを返す（パスワードが必要） |
 
