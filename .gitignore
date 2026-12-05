@@ -5,3 +5,6 @@ scratch/
 .wrangler/
 .yomiyasu/
 dist/
+mcp-publisher.exe
+mcp-publisher.tar.gz
+.mcpregistry_*
